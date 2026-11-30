@@ -31,6 +31,7 @@ public class ProfileService
             throw ApiException.BadRequest("Last name is required");
         if (string.IsNullOrWhiteSpace(request.About))
             throw ApiException.BadRequest("About section is required");
+        ValidateAboutWordCount(request.About);
 
         // Only the required fields are set here; the rest comes through the edit endpoints.
         var profile = new Profile
@@ -82,10 +83,7 @@ public class ProfileService
         {
             if (string.IsNullOrWhiteSpace(request.About))
                 throw ApiException.BadRequest("About cannot be blank");
-
-            var wordCount = request.About.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Length;
-            if (wordCount < 10)
-                throw ApiException.BadRequest("About must contain at least 10 words");
+            ValidateAboutWordCount(request.About);
 
             profile.About = request.About;
         }
@@ -189,6 +187,14 @@ public class ProfileService
                    .Include(p => p.User)
                    .FirstOrDefaultAsync(p => p.User.Username == username)
                ?? throw ApiException.NotFound("Profile must be created first");
+    }
+
+    /// <summary>The about text must have at least 10 words, on create and on update.</summary>
+    private static void ValidateAboutWordCount(string about)
+    {
+        var wordCount = about.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Length;
+        if (wordCount < 10)
+            throw ApiException.BadRequest("About must contain at least 10 words");
     }
 
     private static HostingStatus? ParseHostingStatus(string? value)
