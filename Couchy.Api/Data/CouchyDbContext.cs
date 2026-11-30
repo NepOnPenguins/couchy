@@ -5,8 +5,8 @@ using Microsoft.EntityFrameworkCore;
 namespace Couchy.Api.Data;
 
 /// <summary>
-/// Replaces the Spring Data repositories. Table and column names are mapped to
-/// the names Hibernate generated, so this app can run on the existing database.
+/// The database: one DbSet per table. Table and column names are set explicitly
+/// (snake_case, as is usual in PostgreSQL) instead of following the C# names.
 /// </summary>
 public class CouchyDbContext : DbContext
 {
@@ -107,7 +107,7 @@ public class CouchyDbContext : DbContext
         });
     }
 
-    // Same job as JPA auditing (@CreatedDate / @LastModifiedDate) on User.
+    // Fills in CreatedAt and UpdatedAt on User whenever changes are saved.
     public override int SaveChanges(bool acceptAllChangesOnSuccess)
     {
         ApplyTimestamps();

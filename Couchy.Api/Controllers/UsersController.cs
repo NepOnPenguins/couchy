@@ -5,8 +5,8 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Couchy.Api.Controllers;
 
-// NOTE: as in the Spring backend, any logged-in user can call these endpoints,
-// including updating or deleting another user. See "Open decisions" in the README.
+// NOTE: any logged-in user can call these endpoints, including updating or deleting
+// another user. See "Known limitations" in the README.
 [Route("api/v1/users")]
 [Authorize]
 public class UsersController : ApiControllerBase

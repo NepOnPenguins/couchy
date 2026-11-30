@@ -1,7 +1,7 @@
 namespace Couchy.Api.Auth;
 
 /// <summary>
-/// BCrypt, like Spring's BCryptPasswordEncoder, so existing password hashes keep working.
+/// BCrypt: a deliberately slow, salted hash, so stolen hashes are hard to crack.
 /// </summary>
 public static class PasswordHasher
 {

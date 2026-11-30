@@ -21,7 +21,7 @@ public class Profile
 
     public string? About { get; set; }
 
-    // Stored as columns of the profiles table (JPA @Embedded -> EF Core owned type).
+    // Stored as extra columns of the profiles table (EF Core owned types), not separate tables.
     public Location? Location { get; set; }
     public HomeDetails? HomeDetails { get; set; }
 }

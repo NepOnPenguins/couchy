@@ -100,8 +100,7 @@ builder.Services.AddSwaggerGen(options =>
 
 var app = builder.Build();
 
-// Creates the tables if the database is empty. An existing database
-// (for example the one Hibernate created) is left untouched.
+// Creates the tables if the database is empty. An existing database is left untouched.
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<CouchyDbContext>();

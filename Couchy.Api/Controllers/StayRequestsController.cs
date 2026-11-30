@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Couchy.Api.Controllers;
 
-// The route is "messages" because that is the path the Spring backend used.
+// Stay requests are sent as messages to a host, hence the "messages" route.
 [Route("api/v1/messages")]
 [Authorize]
 public class StayRequestsController : ApiControllerBase

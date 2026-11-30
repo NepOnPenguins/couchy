@@ -7,7 +7,6 @@ public class JwtSettings
 
     public int ExpirationMinutes { get; set; } = 24;
 
-    // The Spring project decoded its secret as Base64 (jjwt Decoders.BASE64).
-    // Doing the same here means tokens issued by either backend are valid in the other.
+    // The secret is stored as Base64 so it can hold any bytes, not just printable text.
     public byte[] GetKeyBytes() => Convert.FromBase64String(Secret);
 }

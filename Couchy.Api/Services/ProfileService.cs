@@ -231,7 +231,7 @@ public class ProfileService
 
     private static HostingStatus? ParseHostingStatus(string? value)
     {
-        // Exact name match only, like Java's HostingStatus.valueOf.
+        // Exact name match only: "can_host" or "1" are not accepted.
         if (value != null && Enum.GetNames<HostingStatus>().Contains(value))
             return Enum.Parse<HostingStatus>(value);
 

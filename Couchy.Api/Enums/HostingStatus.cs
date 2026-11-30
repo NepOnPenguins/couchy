@@ -1,6 +1,6 @@
 namespace Couchy.Api.Enums;
 
-// Names match the Java enum: they are stored in the database and used in JSON as-is.
+// These names are stored in the database and used in JSON as-is, so do not rename them.
 public enum HostingStatus
 {
     MAY_HOST,
