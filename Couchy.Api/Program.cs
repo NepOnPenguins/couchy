@@ -20,6 +20,7 @@ var jwtSettings = builder.Configuration.GetSection("Jwt").Get<JwtSettings>()
 
 builder.Services.AddSingleton(jwtSettings);
 builder.Services.AddSingleton<JwtService>();
+builder.Services.AddSingleton(new LocationFuzzer(jwtSettings.GetKeyBytes()));
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<ProfileService>();
 builder.Services.AddScoped<StayRequestService>();

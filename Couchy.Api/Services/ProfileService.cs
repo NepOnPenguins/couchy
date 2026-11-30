@@ -11,10 +11,12 @@ namespace Couchy.Api.Services;
 public class ProfileService
 {
     private readonly CouchyDbContext _db;
+    private readonly LocationFuzzer _locationFuzzer;
 
-    public ProfileService(CouchyDbContext db)
+    public ProfileService(CouchyDbContext db, LocationFuzzer locationFuzzer)
     {
         _db = db;
+        _locationFuzzer = locationFuzzer;
     }
 
     public async Task<ProfileResponse> CreateProfileAsync(string username, CreateProfileRequest request)
@@ -32,22 +34,30 @@ public class ProfileService
         if (string.IsNullOrWhiteSpace(request.About))
             throw ApiException.BadRequest("About section is required");
         ValidateAboutWordCount(request.About);
+        if (string.IsNullOrWhiteSpace(request.Languages))
+            throw ApiException.BadRequest("Languages are required");
+        if (request.HostingStatus == null)
+            throw ApiException.BadRequest("Hosting status is required");
+        if (request.MeetingStatus == null)
+            throw ApiException.BadRequest("Meeting status is required");
+        if (request.Location == null)
+            throw ApiException.BadRequest("Location is required");
 
-        // Only the required fields are set here; the rest comes through the edit endpoints.
+        // Home details are not part of creation; they come through the edit/home endpoint.
         var profile = new Profile
         {
             User = user,
             FirstName = request.FirstName,
             LastName = request.LastName,
-            About = request.About
+            About = request.About,
+            // optional: null means "prefer not to say"
+            Gender = NullIfBlank(request.Gender),
+            Pronouns = NullIfBlank(request.Pronouns),
+            Languages = request.Languages.Trim(),
+            HostingStatus = request.HostingStatus.Value,
+            MeetingStatus = request.MeetingStatus.Value
         };
-
-        // optional
-        if (request.Gender != null) profile.Gender = request.Gender;
-        if (request.Pronouns != null) profile.Pronouns = request.Pronouns;
-        if (request.Languages != null) profile.Languages = request.Languages;
-        if (request.HostingStatus != null) profile.HostingStatus = request.HostingStatus.Value;
-        if (request.MeetingStatus != null) profile.MeetingStatus = request.MeetingStatus.Value;
+        ApplyLocation(profile, user.UserId, request.Location);
 
         _db.Profiles.Add(profile);
         await _db.SaveChangesAsync();
@@ -88,9 +98,16 @@ public class ProfileService
             profile.About = request.About;
         }
 
-        if (request.Gender != null) profile.Gender = request.Gender;
-        if (request.Pronouns != null) profile.Pronouns = request.Pronouns;
-        if (request.Languages != null) profile.Languages = request.Languages;
+        // Gender and pronouns are optional: sending an empty string clears them ("prefer not to say").
+        if (request.Gender != null) profile.Gender = NullIfBlank(request.Gender);
+        if (request.Pronouns != null) profile.Pronouns = NullIfBlank(request.Pronouns);
+
+        if (request.Languages != null)
+        {
+            if (string.IsNullOrWhiteSpace(request.Languages))
+                throw ApiException.BadRequest("Languages cannot be blank");
+            profile.Languages = request.Languages.Trim();
+        }
 
         await _db.SaveChangesAsync();
         return profile.ToResponse();
@@ -101,22 +118,7 @@ public class ProfileService
         var profile = await GetProfileOrThrowAsync(username);
 
         if (request.Location != null)
-        {
-            var loc = request.Location;
-
-            if (string.IsNullOrWhiteSpace(loc.City))
-                throw ApiException.BadRequest("City cannot be blank");
-            if (string.IsNullOrWhiteSpace(loc.Country))
-                throw ApiException.BadRequest("Country cannot be blank");
-
-            // The whole location is replaced by what was sent.
-            profile.Location ??= new Location();
-            profile.Location.City = loc.City;
-            profile.Location.Country = loc.Country;
-            profile.Location.Latitude = loc.Latitude;
-            profile.Location.Longitude = loc.Longitude;
-            profile.Location.District = null;
-        }
+            ApplyLocation(profile, profile.UserId, request.Location);
 
         if (request.HomeDetails != null)
         {
@@ -188,6 +190,36 @@ public class ProfileService
                    .FirstOrDefaultAsync(p => p.User.Username == username)
                ?? throw ApiException.NotFound("Profile must be created first");
     }
+
+    /// <summary>
+    /// Validates the location and replaces the profile's location with it. Only an
+    /// approximate point is stored; the coordinates that were sent are thrown away.
+    /// </summary>
+    private void ApplyLocation(Profile profile, long userId, LocationRequest loc)
+    {
+        if (string.IsNullOrWhiteSpace(loc.Country))
+            throw ApiException.BadRequest("Country is required");
+        if (string.IsNullOrWhiteSpace(loc.City))
+            throw ApiException.BadRequest("City is required");
+
+        // Written as "not inside the range" so that NaN is rejected too.
+        if (loc.Latitude is not { } latitude || !(latitude >= -90 && latitude <= 90))
+            throw ApiException.BadRequest("Latitude is required and must be between -90 and 90");
+        if (loc.Longitude is not { } longitude || !(longitude >= -180 && longitude <= 180))
+            throw ApiException.BadRequest("Longitude is required and must be between -180 and 180");
+
+        var (approxLatitude, approxLongitude) = _locationFuzzer.Approximate(userId, latitude, longitude);
+
+        profile.Location ??= new Location();
+        profile.Location.Country = loc.Country.Trim();
+        profile.Location.City = loc.City.Trim();
+        profile.Location.District = NullIfBlank(loc.District);
+        profile.Location.Latitude = approxLatitude;
+        profile.Location.Longitude = approxLongitude;
+    }
+
+    private static string? NullIfBlank(string? value) =>
+        string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 
     /// <summary>The about text must have at least 10 words, on create and on update.</summary>
     private static void ValidateAboutWordCount(string about)

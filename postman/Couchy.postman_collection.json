@@ -97,7 +97,7 @@
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"firstName\": \"Test\",\n  \"lastName\": \"User\",\n  \"about\": \"Hello!\",\n  \"gender\": \"\",\n  \"pronouns\": \"\",\n  \"languages\": \"Turkish, English\",\n  \"hostingStatus\": \"MAY_HOST\",\n  \"meetingStatus\": \"CAN_MEET\"\n}"
+              "raw": "{\n  \"firstName\": \"Test\",\n  \"lastName\": \"User\",\n  \"about\": \"Hello! I love meeting travellers and showing them around my neighbourhood.\",\n  \"gender\": null,\n  \"pronouns\": null,\n  \"languages\": \"Turkish, English\",\n  \"hostingStatus\": \"MAY_HOST\",\n  \"meetingStatus\": \"CAN_MEET\",\n  \"location\": {\n    \"country\": \"Türkiye\",\n    \"city\": \"İstanbul\",\n    \"district\": \"Kadıköy\",\n    \"latitude\": 40.9909,\n    \"longitude\": 29.0303\n  }\n}"
             },
             "url": "{{baseUrl}}/api/v1/profiles/me/create"
           }
@@ -156,7 +156,7 @@
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"location\": {\n    \"city\": \"Istanbul\",\n    \"country\": \"Turkey\",\n    \"latitude\": 41.0082,\n    \"longitude\": 28.9784\n  },\n  \"homeDetails\": {\n    \"maxGuests\": 2,\n    \"hasWifi\": true,\n    \"hasKitchen\": true,\n    \"petsAllowed\": false,\n    \"smokingAllowed\": false,\n    \"sleepingArrangement\": \"Sofa bed\",\n    \"houseRules\": \"No parties\"\n  },\n  \"hostingStatus\": \"CAN_HOST\",\n  \"meetingStatus\": \"CAN_MEET\"\n}"
+              "raw": "{\n  \"location\": {\n    \"country\": \"Türkiye\",\n    \"city\": \"İstanbul\",\n    \"district\": \"Beşiktaş\",\n    \"latitude\": 41.0422,\n    \"longitude\": 29.0083\n  },\n  \"homeDetails\": {\n    \"maxGuests\": 2,\n    \"hasWifi\": true,\n    \"hasKitchen\": true,\n    \"petsAllowed\": false,\n    \"smokingAllowed\": false,\n    \"sleepingArrangement\": \"Sofa bed\",\n    \"houseRules\": \"No parties\"\n  },\n  \"hostingStatus\": \"CAN_HOST\",\n  \"meetingStatus\": \"CAN_MEET\"\n}"
             },
             "url": "{{baseUrl}}/api/v1/profiles/edit/home"
           }

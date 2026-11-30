@@ -35,6 +35,12 @@ secret and lifetime, and the allowed frontend origin (`http://localhost:5173`).
 
 The tables are created on first start if the database is empty.
 
+Run the tests with:
+
+```
+dotnet test
+```
+
 ## Endpoints
 
 | Method | Path | Auth | What it does |
@@ -58,6 +64,42 @@ The tables are created on first start if the database is empty.
 | DELETE | `/api/v1/users/{id}` | yes | Soft-delete a user |
 
 "Auth: yes" means the request needs an `Authorization: Bearer <token>` header.
+
+## Profiles and location
+
+`POST /api/v1/profiles/me/create` requires:
+
+| Field | Rule |
+|---|---|
+| `firstName`, `lastName` | not blank |
+| `about` | at least 10 words (the column holds up to 1000 characters) |
+| `languages` | not blank (e.g. `"Turkish, English"`) |
+| `hostingStatus` | `MAY_HOST`, `CAN_HOST` or `CANT_HOST` |
+| `meetingStatus` | `MAY_MEET`, `CAN_MEET` or `CANT_MEET` |
+| `location.country`, `location.city` | not blank |
+| `location.latitude`, `location.longitude` | required, -90..90 and -180..180 |
+
+Optional: `gender` and `pronouns` (null or `""` means "prefer not to say"; sending
+`""` to `edit/about` clears them) and `location.district`. Home details are not
+part of creation; set them with `PATCH /api/v1/profiles/edit/home`.
+
+**The exact location is never stored.** The client sends the point the user
+picked (a district from the search box, or a pin they dropped), and
+`Services/LocationFuzzer.cs` moves it 300 to 1000 m before it is saved. The
+direction and distance are derived from the user id and the server secret, so
+saving the same place again gives the same point and averaging several saves
+does not reveal the real one. Responses include `approxRadiusMeters` (3000):
+draw a circle of that radius around the returned point, never a pin. The real
+location is always inside that circle, but it is not its centre.
+
+Suggested frontend setup (free, no API key):
+
+- Map: [Leaflet](https://leafletjs.com/) with OpenStreetMap tiles and
+  `L.circle([lat, lng], { radius: approxRadiusMeters })`.
+- Search and autocomplete: [Photon](https://photon.komoot.io/) (`/api?q=` and
+  `/reverse` to fill city and district from a dropped pin). Do not use the
+  public Nominatim server for autocomplete; its usage policy forbids it.
+- Show the OpenStreetMap attribution on the map.
 
 ## Where the Spring code went
 
@@ -86,10 +128,12 @@ The tables are created on first start if the database is empty.
 - **Users endpoints never return the password hash**, and passwords sent to
   `POST` / `PUT /api/v1/users` are hashed before they are stored.
 - **Register rejects duplicates** with 409 instead of failing in the database.
-- **Required fields.** Creating a profile needs first name, last name and about;
-  a stay request needs a host id and a message. The validation annotations in
-  the Spring DTOs were never active (no `@Valid`), so the "50 characters" rule on
-  `about` is not enforced here either.
+- **Required fields.** Creating a profile needs more than in Spring; see
+  [Profiles and location](#profiles-and-location). A stay request needs a host
+  id and a message. The Spring "50 characters" rule on `about` (never active,
+  no `@Valid`) is replaced by a 10-word minimum.
+- **Location privacy.** Spring stored and returned the exact coordinates.
+  Here only an approximate point is stored and returned.
 - `StayRequestDTO` was unused and was not ported.
 
 ## Open decisions
@@ -102,6 +146,9 @@ The tables are created on first start if the database is empty.
 - **The JWT secret is in `appsettings.json`** (it was hardcoded in `JwtService.java`).
   Fine for a school project, but do not publish it in a real deployment.
 - **Deleted users can still log in** and still appear in search, as before.
+- **Profiles created before the location rules** may have no location, or exact
+  coordinates saved by the old `edit/home`. Re-save their location, or reset a
+  development database.
 - **Schema changes.** `EnsureCreated` only creates tables in an empty database.
   If you change the entities later, use EF Core migrations
   (`dotnet ef migrations add ...`).

@@ -1,5 +1,6 @@
 using Couchy.Api.Dtos;
 using Couchy.Api.Entities;
+using Couchy.Api.Services;
 
 namespace Couchy.Api.Mappers;
 
@@ -24,9 +25,11 @@ public static class ProfileMapper
                 : new LocationResponse
                 {
                     City = profile.Location.City,
+                    District = profile.Location.District,
                     Country = profile.Location.Country,
                     Latitude = profile.Location.Latitude,
-                    Longitude = profile.Location.Longitude
+                    Longitude = profile.Location.Longitude,
+                    ApproxRadiusMeters = LocationFuzzer.DisplayRadiusMeters
                 },
             HomeDetails = profile.HomeDetails == null
                 ? null
