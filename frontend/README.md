@@ -1,0 +1,113 @@
+# Couchy frontend
+
+React web app for Couchy, a couch-surfing platform where travelers find local
+hosts and send them stay requests. It talks to the .NET API in
+[`../backend`](../backend).
+
+- React 19 + TypeScript + Vite
+- React Router (data router, route guards)
+- `react-i18next` with Turkish and English (`src/i18n/locales`)
+- Vitest + Testing Library
+
+## Run it
+
+Requirements: Node.js 22 or newer, and the API running
+(see [`../backend`](../backend): `dotnet run`, port 5080).
+
+```
+npm install
+cp .env.example .env    # optional: only if the API is not on http://localhost:5080
+npm run dev
+```
+
+Open http://localhost:5173. The port is fixed because the backend's CORS
+policy only allows that origin.
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Dev server with hot reload |
+| `npm test` | Unit and component tests |
+| `npm run lint` | oxlint |
+| `npm run build` | Type-check and production build into `dist/` |
+
+### With Docker
+
+To run the whole app (database, API and this web app) without Node or .NET,
+use `docker compose up --build` in the repository root; see the
+[main README](../README.md). The image builds the app and serves it with
+nginx. `VITE_API_URL` is written into the JavaScript at build time, and the
+root `docker-compose.yml` sets it to `http://localhost:8080`, the API's address
+in Docker.
+
+## Configuration
+
+| Variable | Default | |
+|---|---|---|
+| `VITE_API_URL` | `http://localhost:5080` | API base URL. Docker compose serves the API on `http://localhost:8080`. |
+| `VITE_DEMO_HOSTS` | `true` | `false` hides the sample hosts on the start page map. |
+
+## How it is put together
+
+```
+src/
+  api/          fetch wrapper (token header, 401 handling, ApiError) and backend DTO types
+  services/     one object per backend area (authService, profileService, ...)
+  auth/         token storage, AuthProvider, route guards, redirect helpers
+  i18n/         i18next setup and tr.json / en.json
+  components/   NavBar, LanguageSwitch, SearchBar, TextField, ...
+  pages/        one component per route
+  routes.tsx    the route tree (shared by the app and the tests)
+```
+
+- **Pages never call `fetch`.** They call a service, and services call
+  `apiRequest`. Features the backend does not support yet get a mock service
+  with the same interface, so swapping it for the real API touches one file.
+- **Authentication.** Login and Register return a JWT, kept in localStorage and
+  sent as `Authorization: Bearer <token>`. When a request that carried the token
+  gets 401, or the token's `exp` passes, the user is signed out and sent to Login
+  with a "session ended" notice, then brought back to the page they wanted.
+- **Profile gate.** After signing in the app calls `GET /api/v1/profiles/me`.
+  Routes under `RequireProfile` (the dashboard, and later stay requests)
+  show a "create your profile first" prompt until the user has one.
+- **Translations.** Every visible string comes from `src/i18n/locales`. Keys are
+  type-checked against `en.json`, and a test fails if `tr.json` is missing a key
+  or uses different `{{placeholders}}`. The language is picked from the browser
+  the first time, then remembered.
+- **Light / dark theme.** `src/styles/global.css` defines every color, radius
+  and shadow as a token on `:root` (purple and white, with an orange accent),
+  and redefines them under `:root[data-theme='dark']` (purple-black). The first
+  visit follows the operating system; the toggle's choice is remembered. A small
+  script in `index.html` applies the theme before the first paint, so there is
+  no white flash.
+- **Font:** Manrope, self-hosted from npm (`@fontsource-variable/manrope`), with
+  no request to a font CDN.
+- **Start page map.** `src/pages/home/HostMap.tsx` shows a Leaflet map with
+  OpenStreetMap tiles, tinted with a CSS filter to match the theme. Every member
+  from `GET /api/v1/profiles/search` who has a location gets a pin (their
+  coordinates are already approximate; the backend never stores the real point).
+  Pins show a small photo when there is one, otherwise the first letter of the
+  name. Pins close together on screen are merged into one bigger, numbered pin
+  ("7", "10+", "50+") with [supercluster](https://github.com/mapbox/supercluster);
+  clicking it zooms in until they split. The mouse wheel zooms the map.
+  Leaflet is loaded lazily, after the rest of the page.
+- **Sample hosts.** So the map does not look empty while Couchy has few members,
+  the start page adds 300 made-up hosts in about 100 cities
+  (`src/pages/home/demoHosts.ts`, with placeholder portraits from
+  randomuser.me). They exist only on the start page map and in its host and city
+  counts: not in the database, not in search. Set `VITE_DEMO_HOSTS=false` to
+  hide them. Cities are counted per country, ignoring accents and case
+  ("São Paulo" and "sao paulo" are one city).
+- **Map tiles.** The public OpenStreetMap tile server is fine for development
+  and light use; before a real launch, switch to a tile provider with its own
+  usage terms (see the
+  [tile usage policy](https://operations.osmfoundation.org/policies/tiles/)).
+
+## Status
+
+Done: start page (purple panel, search, host numbers, map with photo pins,
+clustering and sample hosts),
+Login, Register, About us, TR/EN switch, light/dark theme, session handling and
+the profile gate.
+
+Placeholders for the next parts: profile creation (with the Leaflet map),
+search results and the dashboard.

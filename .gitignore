@@ -1,8 +1,18 @@
+# .NET
 bin/
 obj/
 .vs/
-.idea/
 *.user
 
-# Local secrets
+# Node
+node_modules/
+dist/
+
+# Editors and OS
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+
+# Local secrets (copy .env.example to .env)
 .env

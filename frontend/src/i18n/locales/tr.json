@@ -1,0 +1,119 @@
+{
+  "app": {
+    "name": "Couchy",
+    "skipToContent": "İçeriğe geç"
+  },
+  "nav": {
+    "primaryLabel": "Ana menü",
+    "about": "Hakkımızda",
+    "login": "Giriş yap",
+    "register": "Kayıt ol",
+    "logout": "Çıkış yap",
+    "signedInAs": "{{username}} olarak giriş yapıldı"
+  },
+  "language": {
+    "label": "Dil",
+    "tr": "Türkçe",
+    "en": "English"
+  },
+  "theme": {
+    "darkMode": "Karanlık mod"
+  },
+  "home": {
+    "titleLine1": "Bir koltuk bul,",
+    "titleLine2": "bir yerliyle tanış.",
+    "subtitle": "Şehrini iyi bilen ev sahiplerinde kal, kendi şehrini de gezginlerle paylaş.",
+    "stats": {
+      "hosts_one": "ev sahibi",
+      "hosts_other": "ev sahibi",
+      "cities_one": "şehir",
+      "cities_other": "şehir"
+    },
+    "map": {
+      "label": "Couchy üyeleri haritası",
+      "cluster_one": "Burada {{count}} kişi var, yakınlaştırmak için tıkla",
+      "cluster_other": "Burada {{count}} kişi var, yakınlaştırmak için tıkla"
+    }
+  },
+  "search": {
+    "label": "Nereye gidiyorsun?",
+    "placeholder": "Şehir, örn. İstanbul",
+    "submit": "Ara",
+    "required": "Aramak için bir şehir gir.",
+    "title": "Ev sahibi ara",
+    "resultsFor": "{{city}} şehrindeki ev sahipleri",
+    "comingSoon": "Arama sonuçları yakında burada olacak."
+  },
+  "hostingStatus": {
+    "CAN_HOST": "Misafir ağırlayabilir",
+    "MAY_HOST": "Belki ağırlayabilir",
+    "CANT_HOST": "Şu an ağırlamıyor"
+  },
+  "auth": {
+    "login": {
+      "title": "Giriş yap",
+      "subtitle": "Couchy'ye tekrar hoş geldin.",
+      "username": "Kullanıcı adı",
+      "password": "Şifre",
+      "submit": "Giriş yap",
+      "submitting": "Giriş yapılıyor…",
+      "noAccount": "Henüz üye değil misin?",
+      "joinUs": "Bize katıl",
+      "sessionExpired": "Oturumun sona erdi. Lütfen tekrar giriş yap."
+    },
+    "register": {
+      "title": "Couchy'ye katıl",
+      "subtitle": "Ev sahipliği yapmaya ve seyahat etmeye başlamak için hesabını oluştur.",
+      "username": "Kullanıcı adı",
+      "email": "E-posta",
+      "password": "Şifre",
+      "passwordHint": "En az {{min}} karakter.",
+      "confirmPassword": "Şifreyi tekrar gir",
+      "submit": "Hesap oluştur",
+      "submitting": "Hesap oluşturuluyor…",
+      "haveAccount": "Zaten üye misin?",
+      "login": "Giriş yap"
+    },
+    "errors": {
+      "required": "Bu alan zorunludur.",
+      "invalidEmail": "Geçerli bir e-posta adresi gir.",
+      "passwordTooShort": "Şifre en az {{min}} karakter olmalıdır.",
+      "passwordsDontMatch": "Şifreler eşleşmiyor.",
+      "invalidCredentials": "Kullanıcı adı veya şifre hatalı.",
+      "usernameTaken": "Bu kullanıcı adı zaten alınmış.",
+      "emailTaken": "Bu e-posta adresiyle zaten bir hesap var.",
+      "checkFields": "Lütfen işaretli alanları düzelt."
+    }
+  },
+  "profileGate": {
+    "title": "Önce profilini oluştur",
+    "text": "Kalma isteği göndermek, ev sahipleriyle mesajlaşmak ve Couchy'nin geri kalanını kullanmak için bir profilin olmalı. Sadece bir dakika sürer.",
+    "action": "Profilimi oluştur",
+    "loadError": "Profilin kontrol edilemedi."
+  },
+  "dashboard": {
+    "title": "Panel",
+    "welcome": "Hoş geldin, {{username}}!"
+  },
+  "createProfile": {
+    "title": "Profilini oluştur"
+  },
+  "about": {
+    "title": "Hakkımızda",
+    "mission": "Couchy, gezginleri evlerini açan yerlilerle buluşturur; böylece her yolculuk bir arkadaşla başlar."
+  },
+  "notFound": {
+    "title": "Sayfa bulunamadı",
+    "text": "Aradığın sayfa mevcut değil."
+  },
+  "common": {
+    "comingSoon": "Bu sayfa yakında hazır olacak.",
+    "loading": "Yükleniyor…",
+    "retry": "Tekrar dene",
+    "backHome": "Başlangıç sayfasına dön"
+  },
+  "errors": {
+    "network": "Sunucuya ulaşılamadı. Bağlantını kontrol edip tekrar dene.",
+    "unexpected": "Bir şeyler ters gitti. Lütfen tekrar dene."
+  }
+}

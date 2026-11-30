@@ -1,0 +1,119 @@
+{
+  "app": {
+    "name": "Couchy",
+    "skipToContent": "Skip to content"
+  },
+  "nav": {
+    "primaryLabel": "Main",
+    "about": "About us",
+    "login": "Log in",
+    "register": "Sign up",
+    "logout": "Log out",
+    "signedInAs": "Signed in as {{username}}"
+  },
+  "language": {
+    "label": "Language",
+    "tr": "Türkçe",
+    "en": "English"
+  },
+  "theme": {
+    "darkMode": "Dark mode"
+  },
+  "home": {
+    "titleLine1": "Find a couch,",
+    "titleLine2": "meet a local.",
+    "subtitle": "Stay with hosts who know their city, and share yours with travelers.",
+    "stats": {
+      "hosts_one": "host",
+      "hosts_other": "hosts",
+      "cities_one": "city",
+      "cities_other": "cities"
+    },
+    "map": {
+      "label": "Map of Couchy members",
+      "cluster_one": "{{count}} person here, click to zoom in",
+      "cluster_other": "{{count}} people here, click to zoom in"
+    }
+  },
+  "search": {
+    "label": "Where are you going?",
+    "placeholder": "City, e.g. İstanbul",
+    "submit": "Search",
+    "required": "Enter a city to search.",
+    "title": "Search hosts",
+    "resultsFor": "Hosts in {{city}}",
+    "comingSoon": "Search results are coming soon."
+  },
+  "hostingStatus": {
+    "CAN_HOST": "Can host",
+    "MAY_HOST": "May host",
+    "CANT_HOST": "Not hosting"
+  },
+  "auth": {
+    "login": {
+      "title": "Log in",
+      "subtitle": "Welcome back to Couchy.",
+      "username": "Username",
+      "password": "Password",
+      "submit": "Log in",
+      "submitting": "Logging in…",
+      "noAccount": "Not a member yet?",
+      "joinUs": "Join us",
+      "sessionExpired": "Your session has ended. Please log in again."
+    },
+    "register": {
+      "title": "Join Couchy",
+      "subtitle": "Create your account to start hosting and traveling.",
+      "username": "Username",
+      "email": "Email",
+      "password": "Password",
+      "passwordHint": "At least {{min}} characters.",
+      "confirmPassword": "Confirm password",
+      "submit": "Create account",
+      "submitting": "Creating account…",
+      "haveAccount": "Already a member?",
+      "login": "Log in"
+    },
+    "errors": {
+      "required": "This field is required.",
+      "invalidEmail": "Enter a valid email address.",
+      "passwordTooShort": "Password must be at least {{min}} characters.",
+      "passwordsDontMatch": "Passwords do not match.",
+      "invalidCredentials": "Username or password is incorrect.",
+      "usernameTaken": "This username is already taken.",
+      "emailTaken": "An account with this email already exists.",
+      "checkFields": "Please fix the highlighted fields."
+    }
+  },
+  "profileGate": {
+    "title": "Create your profile first",
+    "text": "You need a profile before you can send stay requests, message hosts or use the rest of Couchy. It only takes a minute.",
+    "action": "Create my profile",
+    "loadError": "We could not check your profile."
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "welcome": "Welcome, {{username}}!"
+  },
+  "createProfile": {
+    "title": "Create your profile"
+  },
+  "about": {
+    "title": "About us",
+    "mission": "Couchy connects travelers with locals who open their homes, so every trip starts with a friend."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "text": "The page you are looking for does not exist."
+  },
+  "common": {
+    "comingSoon": "This page is coming soon.",
+    "loading": "Loading…",
+    "retry": "Try again",
+    "backHome": "Back to the start page"
+  },
+  "errors": {
+    "network": "We could not reach the server. Check your connection and try again.",
+    "unexpected": "Something went wrong. Please try again."
+  }
+}

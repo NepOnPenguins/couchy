@@ -1,4 +1,9 @@
-# Values come from .env (copy .env.example to .env first).
+# Runs the whole app: database, API and web app.
+# First: cp .env.example .env and set JWT_SECRET (see .env.example).
+#   docker compose up --build
+# Web app: http://localhost:5173   API: http://localhost:8080 (Swagger at /swagger)
+name: couchy
+
 services:
   postgres:
     image: postgres:16
@@ -18,7 +23,7 @@ services:
       retries: 20
 
   api:
-    build: ./Couchy.Api
+    build: ./backend/Couchy.Api
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       ConnectionStrings__Default: Host=postgres;Port=5432;Database=couchy;Username=postgres;Password=${POSTGRES_PASSWORD:-postgres}
@@ -28,6 +33,18 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+
+  web:
+    build:
+      context: ./frontend
+      args:
+        # Where the browser sends API requests. Written into the app at build time.
+        VITE_API_URL: http://localhost:8080
+    ports:
+      # The API's CORS policy allows exactly this origin.
+      - "5173:80"
+    depends_on:
+      - api
 
 volumes:
   couchy-db:

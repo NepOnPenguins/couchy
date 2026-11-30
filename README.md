@@ -1,175 +1,71 @@
-# Couchy API
+# Couchy
 
-Couchy is a couch-surfing platform: travelers find local hosts and ask to stay
-with them, and hosts accept or decline. This repository is the REST API behind it.
+Couchy is a couch-surfing platform. Travelers find local hosts who know their
+city and ask to stay with them; hosts accept or decline. Members show roughly
+where they live on a map, never their exact address.
 
-Members sign up, create a profile (who they are, the languages they speak,
-whether they can host, and roughly where they live), search for hosts by city,
-and send stay requests. A member's location is only ever stored as an
-approximate point, so nobody can find their home from the map.
+![Couchy start page](docs/screenshot.png)
+
+## Features
+
+- Sign up and log in with JWT authentication
+- Member profiles: about, languages, hosting and meeting status, home details
+- Approximate locations: every saved point is shifted 300–1000 m on the server,
+  so a member's home can't be found from the map
+- World map with photo pins that merge into numbered groups as you zoom out
+- City search for hosts
+- Stay requests that hosts can accept or reject
+- Turkish and English, light and dark theme
 
 ## Tech stack
 
-- .NET 8, ASP.NET Core Web API
-- Entity Framework Core with PostgreSQL (Npgsql)
-- JWT bearer authentication, BCrypt password hashing
-- Swagger UI for trying the API
-- xUnit tests
-- Docker and Docker Compose
-
-## Getting started
-
-### With Docker (easiest)
-
-Requirements: Docker.
-
-1. Create your local settings file:
-
-   ```
-   cp .env.example .env
-   ```
-
-   Set `JWT_SECRET` in `.env` to a random Base64 value of at least 32 bytes.
-   `.env.example` shows how to generate one. `.env` is not committed.
-
-2. Start the database and the API:
-
-   ```
-   docker compose up --build
-   ```
-
-The API runs on http://localhost:8080, with Swagger UI at
-http://localhost:8080/swagger. PostgreSQL is on port 5433 of your machine, and
-its data is kept in a Docker volume between runs.
-
-### With the .NET SDK
-
-Requirements: the .NET 8 SDK (or newer) and PostgreSQL. You can run PostgreSQL
-from this repository with `docker compose up -d postgres` (port 5433).
-
-Set the database connection and the JWT secret as
-[user secrets](https://learn.microsoft.com/aspnet/core/security/app-secrets),
-so they stay out of the repository:
-
-```
-dotnet user-secrets set "ConnectionStrings:Default" "Host=localhost;Port=5433;Database=couchy;Username=postgres;Password=postgres" --project Couchy.Api
-dotnet user-secrets set "Jwt:Secret" "<random Base64 value>" --project Couchy.Api
-dotnet run --project Couchy.Api
-```
-
-The API runs on http://localhost:5080 and opens Swagger UI.
-
-The database tables are created automatically on the first start.
-
-### Trying it out
-
-In Swagger UI, call `POST /api/v1/auth/register` or `/api/v1/auth/login`, copy
-the returned token, press **Authorize** and paste it. The protected endpoints
-then work. A Postman collection is in [`postman/`](postman/).
-
-### Tests
-
-```
-dotnet test
-```
-
-## Configuration
-
-Settings are read from `Couchy.Api/appsettings.json`, user secrets and
-environment variables (for example `Jwt__Secret`).
-
-| Setting | Default | What it is |
-|---|---|---|
-| `ConnectionStrings:Default` | local PostgreSQL on 5432 | Database connection |
-| `Jwt:Secret` | empty, must be set | Base64 key for signing tokens, at least 32 bytes |
-| `Jwt:ExpirationMinutes` | `24` | How long a login token stays valid |
-| `Cors:AllowedOrigins` | `http://localhost:5173` | Web app addresses allowed to call the API |
-
-## API
-
-All endpoints are under `/api/v1`. "Auth" means the request needs an
-`Authorization: Bearer <token>` header. Errors come back as
-`{ "message": "..." }` with a matching status code (400, 401, 403, 404 or 409).
-
-| Method | Path | Auth | What it does |
-|---|---|---|---|
-| POST | `/auth/register` | | Create an account, returns `{ token }` |
-| POST | `/auth/login` | | Log in, returns `{ token }` |
-| POST | `/profiles/me/create` | yes | Create my profile |
-| GET | `/profiles/me` | yes | My profile |
-| GET | `/profiles/search?city=&hostingStatus=` | | List profiles, with optional filters |
-| GET | `/profiles/{id}` | | One profile |
-| PATCH | `/profiles/edit/about` | yes | Edit name, about, gender, pronouns, languages |
-| PATCH | `/profiles/edit/home` | yes | Edit location, home details, hosting and meeting status |
-| GET | `/messages/surfing` | yes | Stay requests I sent |
-| GET | `/messages/hosting` | yes | Stay requests I received |
-| POST | `/messages` | yes | Send a stay request to a host |
-| POST | `/messages/{id}/accept` | yes | Accept a pending request (host only) |
-| POST | `/messages/{id}/reject` | yes | Reject a pending request (host only) |
-| GET | `/users` | yes | List users |
-| POST | `/users` | yes | Add a user |
-| PUT | `/users/{id}?username=&email=&password=` | yes | Update a user |
-| DELETE | `/users/{id}` | yes | Delete a user (kept in the database, marked as deleted) |
-
-### Creating a profile
-
-`POST /api/v1/profiles/me/create` requires:
-
-| Field | Rule |
+| | |
 |---|---|
-| `firstName`, `lastName` | not blank |
-| `about` | at least 10 words (up to 1000 characters) |
-| `languages` | not blank, e.g. `"Turkish, English"` |
-| `hostingStatus` | `CAN_HOST`, `MAY_HOST` or `CANT_HOST` |
-| `meetingStatus` | `CAN_MEET`, `MAY_MEET` or `CANT_MEET` |
-| `location.country`, `location.city` | not blank |
-| `location.latitude`, `location.longitude` | required, -90..90 and -180..180 |
+| **Frontend** | React 19, TypeScript, Vite, React Router, react-i18next, Leaflet + OpenStreetMap |
+| **Backend** | .NET 8, ASP.NET Core Web API, Entity Framework Core, JWT, BCrypt |
+| **Database** | PostgreSQL |
+| **Tests** | Vitest + Testing Library, xUnit |
+| **Running it** | Docker Compose, nginx |
 
-`gender`, `pronouns` and `location.district` are optional. Leaving gender and
-pronouns empty means "prefer not to say", and sending `""` to `edit/about`
-clears them. Home details (guests, wifi, house rules...) are added later with
-`PATCH /api/v1/profiles/edit/home`.
+## Quick start
 
-### Location privacy
-
-The exact location is never stored. The app sends the point the member picked,
-and `Services/LocationFuzzer.cs` moves it 300 to 1000 m before it is saved. The
-direction and distance are fixed for each member (derived from their id and a
-server secret), so saving the same place again gives the same point, and
-averaging several saves does not reveal the real one.
-
-Responses include `approxRadiusMeters` (3000). Clients should draw an area of
-that radius around the returned point rather than a pin on an exact spot. The
-real location is always inside that circle, but not at its centre.
-
-## Project structure
+Requirements: [Docker](https://www.docker.com/).
 
 ```
-Couchy.Api/
-  Controllers/   HTTP endpoints
-  Services/      business rules (auth, profiles, stay requests, location fuzzing)
-  Data/          EF Core database context and table mapping
-  Entities/      database models
-  Dtos/          request and response shapes
-  Mappers/       entity to response conversion
-  Auth/          JWT settings and password hashing
-  Middleware/    turns errors into { message } responses
-  Common/        shared helpers
-Couchy.Api.Tests/  xUnit tests
-postman/           Postman collection
+cp .env.example .env
 ```
 
-## Known limitations
+Set `JWT_SECRET` in `.env` to a random Base64 value (`.env.example` shows how to
+generate one), then start everything:
 
-- Login tokens last 24 minutes. Change `Jwt:ExpirationMinutes` for longer
-  sessions (for example `1440` for a day).
-- Any logged-in member can use the `/users` endpoints, including on other
-  accounts. These should be limited to admins or to the member's own account.
-- Deleted users can still log in and still appear in search.
-- Tables are created with `EnsureCreated`, which does not update an existing
-  database. Schema changes will need EF Core migrations.
+```
+docker compose up --build
+```
 
-## Related
+| | |
+|---|---|
+| Web app | http://localhost:5173 |
+| API + Swagger UI | http://localhost:8080/swagger |
+| PostgreSQL | `localhost:5433` |
 
-The web app is a separate React project (`couchy-frontend`). It expects this API
-on `http://localhost:5080`, or on `http://localhost:8080` when both run in Docker.
+Stop it with `docker compose down`. The database is kept in a Docker volume.
+
+## Repository layout
+
+```
+backend/              ASP.NET Core API, tests and Postman collection
+frontend/             React web app
+docker-compose.yml    database + API + web app
+docs/                 images for this README
+```
+
+For development without Docker, API endpoints and design notes, see
+[backend/README.md](backend/README.md) and [frontend/README.md](frontend/README.md).
+
+## Status
+
+Done: accounts, profiles, approximate locations, stay requests (API), and the
+web app's start page, login, sign-up and about pages.
+
+Next: the profile creation page with a location picker, search results, and the
+dashboard for stay requests.

@@ -1,0 +1,163 @@
+# Couchy API
+
+Couchy is a couch-surfing platform: travelers find local hosts and ask to stay
+with them, and hosts accept or decline. This folder is the REST API behind it;
+the web app is in [`../frontend`](../frontend).
+
+Members sign up, create a profile (who they are, the languages they speak,
+whether they can host, and roughly where they live), search for hosts by city,
+and send stay requests. A member's location is only ever stored as an
+approximate point, so nobody can find their home from the map.
+
+## Tech stack
+
+- .NET 8, ASP.NET Core Web API
+- Entity Framework Core with PostgreSQL (Npgsql)
+- JWT bearer authentication, BCrypt password hashing
+- Swagger UI for trying the API
+- xUnit tests
+- Docker and Docker Compose
+
+## Getting started
+
+### With Docker (easiest)
+
+Requirements: Docker. The `docker-compose.yml` in the repository root starts
+the database, this API and the web app together; see the
+[main README](../README.md). The API then runs on http://localhost:8080, with
+Swagger UI at http://localhost:8080/swagger. PostgreSQL is on port 5433 of your
+machine, and its data is kept in a Docker volume between runs.
+
+### With the .NET SDK
+
+Requirements: the .NET 8 SDK (or newer) and PostgreSQL. You can start just the
+database with `docker compose up -d postgres` in the repository root (port 5433).
+
+Run these commands in this `backend` folder.
+
+Set the database connection and the JWT secret as
+[user secrets](https://learn.microsoft.com/aspnet/core/security/app-secrets),
+so they stay out of the repository:
+
+```
+dotnet user-secrets set "ConnectionStrings:Default" "Host=localhost;Port=5433;Database=couchy;Username=postgres;Password=postgres" --project Couchy.Api
+dotnet user-secrets set "Jwt:Secret" "<random Base64 value>" --project Couchy.Api
+dotnet run --project Couchy.Api
+```
+
+The API runs on http://localhost:5080 and opens Swagger UI.
+
+The database tables are created automatically on the first start.
+
+### Trying it out
+
+In Swagger UI, call `POST /api/v1/auth/register` or `/api/v1/auth/login`, copy
+the returned token, press **Authorize** and paste it. The protected endpoints
+then work. A Postman collection is in [`postman/`](postman/).
+
+### Tests
+
+```
+dotnet test
+```
+
+## Configuration
+
+Settings are read from `Couchy.Api/appsettings.json`, user secrets and
+environment variables (for example `Jwt__Secret`).
+
+| Setting | Default | What it is |
+|---|---|---|
+| `ConnectionStrings:Default` | local PostgreSQL on 5432 | Database connection |
+| `Jwt:Secret` | empty, must be set | Base64 key for signing tokens, at least 32 bytes |
+| `Jwt:ExpirationMinutes` | `24` | How long a login token stays valid |
+| `Cors:AllowedOrigins` | `http://localhost:5173` | Web app addresses allowed to call the API |
+
+## API
+
+All endpoints are under `/api/v1`. "Auth" means the request needs an
+`Authorization: Bearer <token>` header. Errors come back as
+`{ "message": "..." }` with a matching status code (400, 401, 403, 404 or 409).
+
+| Method | Path | Auth | What it does |
+|---|---|---|---|
+| POST | `/auth/register` | | Create an account, returns `{ token }` |
+| POST | `/auth/login` | | Log in, returns `{ token }` |
+| POST | `/profiles/me/create` | yes | Create my profile |
+| GET | `/profiles/me` | yes | My profile |
+| GET | `/profiles/search?city=&hostingStatus=` | | List profiles, with optional filters |
+| GET | `/profiles/{id}` | | One profile |
+| PATCH | `/profiles/edit/about` | yes | Edit name, about, gender, pronouns, languages |
+| PATCH | `/profiles/edit/home` | yes | Edit location, home details, hosting and meeting status |
+| GET | `/messages/surfing` | yes | Stay requests I sent |
+| GET | `/messages/hosting` | yes | Stay requests I received |
+| POST | `/messages` | yes | Send a stay request to a host |
+| POST | `/messages/{id}/accept` | yes | Accept a pending request (host only) |
+| POST | `/messages/{id}/reject` | yes | Reject a pending request (host only) |
+| GET | `/users` | yes | List users |
+| POST | `/users` | yes | Add a user |
+| PUT | `/users/{id}?username=&email=&password=` | yes | Update a user |
+| DELETE | `/users/{id}` | yes | Delete a user (kept in the database, marked as deleted) |
+
+### Creating a profile
+
+`POST /api/v1/profiles/me/create` requires:
+
+| Field | Rule |
+|---|---|
+| `firstName`, `lastName` | not blank |
+| `about` | at least 10 words (up to 1000 characters) |
+| `languages` | not blank, e.g. `"Turkish, English"` |
+| `hostingStatus` | `CAN_HOST`, `MAY_HOST` or `CANT_HOST` |
+| `meetingStatus` | `CAN_MEET`, `MAY_MEET` or `CANT_MEET` |
+| `location.country`, `location.city` | not blank |
+| `location.latitude`, `location.longitude` | required, -90..90 and -180..180 |
+
+`gender`, `pronouns` and `location.district` are optional. Leaving gender and
+pronouns empty means "prefer not to say", and sending `""` to `edit/about`
+clears them. Home details (guests, wifi, house rules...) are added later with
+`PATCH /api/v1/profiles/edit/home`.
+
+### Location privacy
+
+The exact location is never stored. The app sends the point the member picked,
+and `Services/LocationFuzzer.cs` moves it 300 to 1000 m before it is saved. The
+direction and distance are fixed for each member (derived from their id and a
+server secret), so saving the same place again gives the same point, and
+averaging several saves does not reveal the real one.
+
+Responses include `approxRadiusMeters` (3000). Clients should draw an area of
+that radius around the returned point rather than a pin on an exact spot. The
+real location is always inside that circle, but not at its centre.
+
+## Project structure
+
+```
+Couchy.Api/
+  Controllers/   HTTP endpoints
+  Services/      business rules (auth, profiles, stay requests, location fuzzing)
+  Data/          EF Core database context and table mapping
+  Entities/      database models
+  Dtos/          request and response shapes
+  Mappers/       entity to response conversion
+  Auth/          JWT settings and password hashing
+  Middleware/    turns errors into { message } responses
+  Common/        shared helpers
+Couchy.Api.Tests/  xUnit tests
+postman/           Postman collection
+```
+
+## Known limitations
+
+- Login tokens last 24 minutes. Change `Jwt:ExpirationMinutes` for longer
+  sessions (for example `1440` for a day).
+- Any logged-in member can use the `/users` endpoints, including on other
+  accounts. These should be limited to admins or to the member's own account.
+- Deleted users can still log in and still appear in search.
+- Tables are created with `EnsureCreated`, which does not update an existing
+  database. Schema changes will need EF Core migrations.
+
+## Related
+
+The web app is in [`../frontend`](../frontend). It expects this API on
+`http://localhost:5080`, or on `http://localhost:8080` when both run in Docker.

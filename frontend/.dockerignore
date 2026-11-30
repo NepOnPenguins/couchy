@@ -1,0 +1,7 @@
+node_modules
+dist
+*.log
+# A local .env is for `npm run dev`; the image gets VITE_API_URL from the build argument.
+.env
+.env.*
+!.env.example
