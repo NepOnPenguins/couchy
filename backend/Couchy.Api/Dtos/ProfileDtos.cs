@@ -25,6 +25,7 @@ public class CreateProfileRequest
     public LocationRequest? Location { get; set; }
 }
 
+/// <summary>Who the user is, and whether they host and meet up. Fields left out stay as they are.</summary>
 public class UpdateAboutProfileRequest
 {
     public string? FirstName { get; set; }
@@ -34,14 +35,15 @@ public class UpdateAboutProfileRequest
     public string? Gender { get; set; }
     public string? Pronouns { get; set; }
     public string? Languages { get; set; }
+    public HostingStatus? HostingStatus { get; set; }
+    public MeetingStatus? MeetingStatus { get; set; }
 }
 
+/// <summary>Where the user lives and what their home is like. Fields left out stay as they are.</summary>
 public class UpdateHomeProfileRequest
 {
     public HomeDetailsRequest? HomeDetails { get; set; }
     public LocationRequest? Location { get; set; }
-    public HostingStatus? HostingStatus { get; set; }
-    public MeetingStatus? MeetingStatus { get; set; }
 }
 
 /// <summary>
@@ -89,6 +91,19 @@ public class ProfileResponse
 
     public HostingStatus HostingStatus { get; set; }
     public MeetingStatus MeetingStatus { get; set; }
+
+    /// <summary>Address of the profile picture (relative to the API), or null when there is none.</summary>
+    public string? AvatarUrl { get; set; }
+
+    /// <summary>The gallery photos, in order (3 to 6 once the user has added them).</summary>
+    public List<PhotoResponse> Photos { get; set; } = new();
+}
+
+/// <summary>A stored photo. Url is relative to the API ("/api/v1/photos/{id}") and public.</summary>
+public class PhotoResponse
+{
+    public Guid Id { get; set; }
+    public string Url { get; set; } = "";
 }
 
 /// <summary>

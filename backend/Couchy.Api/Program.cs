@@ -23,6 +23,7 @@ builder.Services.AddSingleton<JwtService>();
 builder.Services.AddSingleton(new LocationFuzzer(jwtSettings.GetKeyBytes()));
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<ProfileService>();
+builder.Services.AddScoped<PhotoService>();
 builder.Services.AddScoped<StayRequestService>();
 builder.Services.AddScoped<UserService>();
 
@@ -100,11 +101,13 @@ builder.Services.AddSwaggerGen(options =>
 
 var app = builder.Build();
 
-// Creates the tables if the database is empty. An existing database is left untouched.
+// Creates the tables if the database is empty. EnsureCreated leaves an existing database
+// untouched, so SchemaUpdates then adds what was introduced after it was created.
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<CouchyDbContext>();
     db.Database.EnsureCreated();
+    SchemaUpdates.Apply(db);
 }
 
 if (app.Environment.IsDevelopment())

@@ -87,8 +87,12 @@ All endpoints are under `/api/v1`. "Auth" means the request needs an
 | GET | `/profiles/me` | yes | My profile |
 | GET | `/profiles/search?city=&hostingStatus=` | | List profiles, with optional filters |
 | GET | `/profiles/{id}` | | One profile |
-| PATCH | `/profiles/edit/about` | yes | Edit name, about, gender, pronouns, languages |
-| PATCH | `/profiles/edit/home` | yes | Edit location, home details, hosting and meeting status |
+| PATCH | `/profiles/edit/about` | yes | Edit name, about, gender, pronouns, languages, hosting and meeting status |
+| PATCH | `/profiles/edit/home` | yes | Edit location and home details |
+| PUT | `/profiles/me/avatar` | yes | Set my profile picture (form field `file`) |
+| DELETE | `/profiles/me/avatar` | yes | Remove my profile picture |
+| PUT | `/profiles/me/photos` | yes | Replace my 3 to 6 gallery photos (see below) |
+| GET | `/photos/{id}` | | A photo's image |
 | GET | `/messages/surfing` | yes | Stay requests I sent |
 | GET | `/messages/hosting` | yes | Stay requests I received |
 | POST | `/messages` | yes | Send a stay request to a host |
@@ -119,6 +123,24 @@ clears them. Home details (guests, wifi, house rules...) are added later with
 `PATCH /api/v1/profiles/edit/home`. Only the fields that are sent change;
 `maxGuests` must be 1 to 20, `sleepingArrangement` at most 50 characters and
 `houseRules` at most 1000, and sending `""` for either text clears it.
+
+### Photos
+
+Photos are sent as `multipart/form-data` once the profile exists. Each one must
+be a JPG, PNG or WebP image of at most 5 MB; the type is read from the file's
+first bytes, not from what the client claims. They are stored in the database
+(`profile_photos` table).
+
+- `PUT /profiles/me/avatar` with one `file` replaces the profile picture.
+- `PUT /profiles/me/photos` replaces the gallery in one step: `keep` lists the
+  ids of the photos to keep (in order, the field repeated once per id) and
+  `files` the new photos, which go after them. The result must have 3 to 6
+  photos, or nothing changes.
+
+Profile responses include `avatarUrl` (or null) and `photos` (`[{ id, url }]`,
+in order). The urls are relative to the API and public, like profiles, so an
+`<img>` can show them without a token. A replaced photo gets a new url, which is
+why photos can be cached for a long time.
 
 ### Location privacy
 
@@ -157,7 +179,10 @@ postman/           Postman collection
   accounts. These should be limited to admins or to the member's own account.
 - Deleted users can still log in and still appear in search.
 - Tables are created with `EnsureCreated`, which does not update an existing
-  database. Schema changes will need EF Core migrations.
+  database. `Data/SchemaUpdates.cs` adds the later changes on start (the photos
+  table, the longer about column); bigger schema changes will need EF Core
+  migrations.
+- Photos are stored as they were uploaded (up to 5 MB each), not resized.
 
 ## Related
 

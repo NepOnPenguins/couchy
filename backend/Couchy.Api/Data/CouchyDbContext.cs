@@ -19,6 +19,7 @@ public class CouchyDbContext : DbContext
     public DbSet<User> Users => Set<User>();
     public DbSet<Profile> Profiles => Set<Profile>();
     public DbSet<StayRequest> StayRequests => Set<StayRequest>();
+    public DbSet<ProfilePhoto> ProfilePhotos => Set<ProfilePhoto>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -82,6 +83,27 @@ public class CouchyDbContext : DbContext
                 home.Property(h => h.SleepingArrangement).HasColumnName("sleeping_arrangement");
                 home.Property(h => h.HouseRules).HasColumnName("house_rules");
             });
+        });
+
+        // Keep in step with SchemaUpdates, which adds this table to databases created before it existed.
+        modelBuilder.Entity<ProfilePhoto>(e =>
+        {
+            e.ToTable("profile_photos");
+            e.HasKey(p => p.PhotoId);
+            e.Property(p => p.PhotoId).HasColumnName("photo_id").ValueGeneratedNever();
+            e.Property(p => p.ProfileId).HasColumnName("profile_id");
+            e.Property(p => p.IsAvatar).HasColumnName("is_avatar");
+            e.Property(p => p.Position).HasColumnName("position");
+            e.Property(p => p.ContentType).HasColumnName("content_type").IsRequired();
+            e.Property(p => p.Data).HasColumnName("data").IsRequired();
+            e.Property(p => p.CreatedAt).HasColumnName("created_at").HasColumnType(Timestamp);
+            e.HasIndex(p => p.ProfileId);
+
+            // A profile's photos go with it.
+            e.HasOne(p => p.Profile)
+                .WithMany()
+                .HasForeignKey(p => p.ProfileId)
+                .OnDelete(DeleteBehavior.Cascade);
         });
 
         modelBuilder.Entity<StayRequest>(e =>

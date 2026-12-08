@@ -12,11 +12,13 @@ public class ProfileService
 {
     private readonly CouchyDbContext _db;
     private readonly LocationFuzzer _locationFuzzer;
+    private readonly PhotoService _photoService;
 
-    public ProfileService(CouchyDbContext db, LocationFuzzer locationFuzzer)
+    public ProfileService(CouchyDbContext db, LocationFuzzer locationFuzzer, PhotoService photoService)
     {
         _db = db;
         _locationFuzzer = locationFuzzer;
+        _photoService = photoService;
     }
 
     public async Task<ProfileResponse> CreateProfileAsync(string username, CreateProfileRequest request)
@@ -44,6 +46,7 @@ public class ProfileService
             throw ApiException.BadRequest("Location is required");
 
         // Home details are not part of creation; they come through the edit/home endpoint.
+        // Photos neither: they are uploaded once the profile exists (PUT me/avatar and me/photos).
         var profile = new Profile
         {
             User = user,
@@ -68,7 +71,7 @@ public class ProfileService
     public async Task<ProfileResponse> GetMyProfileAsync(string username)
     {
         var profile = await GetProfileOrThrowAsync(username);
-        return profile.ToResponse();
+        return profile.ToResponse(await _photoService.GetPhotosOfAsync(profile.ProfileId));
     }
 
     public async Task<ProfileResponse> UpdateAboutMyProfileAsync(string username, UpdateAboutProfileRequest request)
@@ -109,8 +112,11 @@ public class ProfileService
             profile.Languages = request.Languages.Trim();
         }
 
+        if (request.HostingStatus != null) profile.HostingStatus = request.HostingStatus.Value;
+        if (request.MeetingStatus != null) profile.MeetingStatus = request.MeetingStatus.Value;
+
         await _db.SaveChangesAsync();
-        return profile.ToResponse();
+        return profile.ToResponse(await _photoService.GetPhotosOfAsync(profile.ProfileId));
     }
 
     public async Task<ProfileResponse> UpdateHomeMyProfileAsync(string username, UpdateHomeProfileRequest request)
@@ -157,11 +163,8 @@ public class ProfileService
             }
         }
 
-        if (request.HostingStatus != null) profile.HostingStatus = request.HostingStatus.Value;
-        if (request.MeetingStatus != null) profile.MeetingStatus = request.MeetingStatus.Value;
-
         await _db.SaveChangesAsync();
-        return profile.ToResponse();
+        return profile.ToResponse(await _photoService.GetPhotosOfAsync(profile.ProfileId));
     }
 
     /// <summary>
@@ -183,7 +186,8 @@ public class ProfileService
         }
 
         var profiles = await query.OrderBy(p => p.ProfileId).ToListAsync();
-        return profiles.Select(p => p.ToResponse()).ToList();
+        var photos = await _photoService.GetPhotosOfAsync(profiles.Select(p => p.ProfileId).ToList());
+        return profiles.Select(p => p.ToResponse(photos.GetValueOrDefault(p.ProfileId))).ToList();
     }
 
     public async Task<ProfileResponse> GetProfileByIdAsync(long profileId)
@@ -193,7 +197,7 @@ public class ProfileService
                           .FirstOrDefaultAsync(p => p.ProfileId == profileId)
                       ?? throw ApiException.NotFound("Profile not found");
 
-        return profile.ToResponse();
+        return profile.ToResponse(await _photoService.GetPhotosOfAsync(profile.ProfileId));
     }
 
     /// <summary>Loads the profile of the given user (tracked, so it can be edited).</summary>

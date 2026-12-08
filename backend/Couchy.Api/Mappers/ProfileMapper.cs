@@ -6,8 +6,10 @@ namespace Couchy.Api.Mappers;
 
 public static class ProfileMapper
 {
-    public static ProfileResponse ToResponse(this Profile profile)
+    /// <param name="photos">The profile's photo ids (see PhotoService.GetPhotosOfAsync); none if left out.</param>
+    public static ProfileResponse ToResponse(this Profile profile, ProfilePhotos? photos = null)
     {
+        photos ??= ProfilePhotos.None;
         return new ProfileResponse
         {
             Username = profile.User?.Username,
@@ -20,6 +22,8 @@ public static class ProfileMapper
             Languages = profile.Languages,
             HostingStatus = profile.HostingStatus,
             MeetingStatus = profile.MeetingStatus,
+            AvatarUrl = photos.AvatarId is { } avatarId ? PhotoService.UrlOf(avatarId) : null,
+            Photos = photos.GalleryIds.Select(id => new PhotoResponse { Id = id, Url = PhotoService.UrlOf(id) }).ToList(),
             Location = profile.Location == null
                 ? null
                 : new LocationResponse
