@@ -4,8 +4,11 @@ import { useNavigate } from 'react-router';
 
 interface SearchBarProps {
   initialCity?: string;
-  /** panel: white field with the orange button, for the purple panel on the start page. */
-  variant?: 'panel' | 'regular';
+  /**
+   * panel: white field with the orange button, for the green panel on the start page.
+   * wide: a large full-width field, for the top of the dashboard.
+   */
+  variant?: 'panel' | 'regular' | 'wide';
   autoFocus?: boolean;
 }
 
@@ -43,7 +46,7 @@ export function SearchBar({ initialCity = '', variant = 'regular', autoFocus = f
           type="search"
           className="search-bar__input"
           value={city}
-          placeholder={variant === 'panel' ? t('search.label') : t('search.placeholder')}
+          placeholder={variant === 'regular' ? t('search.placeholder') : t('search.label')}
           autoComplete="address-level2"
           autoFocus={autoFocus}
           aria-invalid={showRequired || undefined}

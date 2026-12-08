@@ -14,6 +14,17 @@ vi.mock('../pages/home/HostMap', () => ({
   ),
 }));
 
+// The location map is Leaflet too: a button stands in for clicking the map.
+vi.mock('../pages/profile/LocationMap', () => ({
+  default: ({ point, onPick }: { point: { latitude: number; longitude: number } | null; onPick: (p: { latitude: number; longitude: number }) => void }) => (
+    <div data-testid="location-map" data-point={point ? `${point.latitude},${point.longitude}` : ''}>
+      <button type="button" onClick={() => onPick({ latitude: 52.5, longitude: 13.4 })}>
+        Click the map
+      </button>
+    </div>
+  ),
+}));
+
 beforeEach(async () => {
   // Tests check real data; the sample hosts have their own test.
   vi.stubEnv('VITE_DEMO_HOSTS', 'false');

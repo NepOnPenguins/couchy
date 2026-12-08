@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { tokenStorage } from '../auth/tokenStorage';
 import i18n from '../i18n';
-import { fakeToken, jsonResponse, mockFetch, renderApp } from '../test/utils';
+import { fakeToken, jsonResponse, mockFetch, renderApp, testProfile } from '../test/utils';
 
 describe('Register', () => {
   async function fillForm(password: string, confirmPassword: string) {
@@ -84,7 +84,7 @@ describe('Login', () => {
     const token = fakeToken('traveler');
     mockFetch((path) => {
       if (path === '/api/v1/auth/login') return jsonResponse(200, { token });
-      if (path === '/api/v1/profiles/me') return jsonResponse(200, { profileId: 1, username: 'traveler' });
+      if (path === '/api/v1/profiles/me') return jsonResponse(200, testProfile());
       return jsonResponse(500);
     });
     const user = userEvent.setup();
@@ -107,11 +107,19 @@ describe('Profile gate', () => {
         ? jsonResponse(404, { message: 'Profile must be created first' })
         : jsonResponse(500),
     );
-    renderApp('/dashboard', { token: fakeToken() });
+    renderApp('/messages', { token: fakeToken() });
 
     expect(await screen.findByRole('heading', { name: 'Create your profile first' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Create my profile' })).toHaveAttribute('href', '/profile/create');
-    expect(screen.queryByRole('heading', { name: 'Dashboard' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Messages' })).not.toBeInTheDocument();
+  });
+
+  it('sends users without a profile from the dashboard straight to profile creation', async () => {
+    mockFetch((path) => (path === '/api/v1/profiles/me' ? jsonResponse(404) : jsonResponse(500)));
+    const { router } = renderApp('/dashboard', { token: fakeToken() });
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/profile/create'));
+    expect(await screen.findByRole('heading', { level: 1, name: 'Create your profile' })).toBeInTheDocument();
   });
 
   it('sends the user to Login when the token is rejected', async () => {
@@ -127,12 +135,13 @@ describe('Profile gate', () => {
 describe('Log out', () => {
   it('goes to the start page, not to Login, even from a protected page', async () => {
     mockFetch((path) =>
-      path === '/api/v1/profiles/me' ? jsonResponse(200, { profileId: 1, username: 'traveler' }) : jsonResponse(500),
+      path === '/api/v1/profiles/me' ? jsonResponse(200, testProfile()) : jsonResponse(500),
     );
     const user = userEvent.setup();
     const { router } = renderApp('/dashboard', { token: fakeToken('traveler') });
 
     await screen.findByRole('heading', { name: 'Dashboard' });
+    await user.click(screen.getByRole('button', { name: 'Account menu' }));
     await user.click(screen.getByRole('button', { name: 'Log out' }));
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/'));

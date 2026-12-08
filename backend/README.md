@@ -106,7 +106,7 @@ All endpoints are under `/api/v1`. "Auth" means the request needs an
 | Field | Rule |
 |---|---|
 | `firstName`, `lastName` | not blank |
-| `about` | at least 10 words (up to 1000 characters) |
+| `about` | 10 to 500 words (up to 5000 characters) |
 | `languages` | not blank, e.g. `"Turkish, English"` |
 | `hostingStatus` | `CAN_HOST`, `MAY_HOST` or `CANT_HOST` |
 | `meetingStatus` | `CAN_MEET`, `MAY_MEET` or `CANT_MEET` |

@@ -28,7 +28,7 @@ function safePhotoUrl(url: string | null): string | null {
 }
 
 /**
- * A purple teardrop with the person's photo, or their initial when there is no photo (the
+ * A green teardrop with the person's photo, or their initial when there is no photo (the
  * initial also shows while the photo loads or if it fails). Everything is escaped: it is user input.
  */
 function pinIcon(pin: MapPin): L.DivIcon {

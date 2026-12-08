@@ -1,5 +1,5 @@
 import { ApiError, apiRequest } from '../api/client';
-import type { HostingStatus, ProfileResponse } from '../api/types';
+import type { CreateProfileRequest, HostingStatus, ProfileResponse } from '../api/types';
 
 export interface ProfileSearch {
   city?: string;
@@ -20,6 +20,16 @@ export const profileService = {
       auth: false,
       signal,
     });
+  },
+
+  /** POST /api/v1/profiles/me/create. 400 with a message when a rule fails, 409 if a profile exists. */
+  create(request: CreateProfileRequest): Promise<ProfileResponse> {
+    return apiRequest<ProfileResponse>('/api/v1/profiles/me/create', { method: 'POST', body: request });
+  },
+
+  /** GET /api/v1/profiles/{id} (public). */
+  getById(profileId: number, signal?: AbortSignal): Promise<ProfileResponse> {
+    return apiRequest<ProfileResponse>(`/api/v1/profiles/${profileId}`, { auth: false, signal });
   },
 
   /** GET /api/v1/profiles/me. Resolves to null when the user has not created a profile yet (404). */

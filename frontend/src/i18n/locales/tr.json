@@ -9,7 +9,11 @@
     "login": "Giriş yap",
     "register": "Kayıt ol",
     "logout": "Çıkış yap",
-    "signedInAs": "{{username}} olarak giriş yapıldı"
+    "signedInAs": "{{username}} olarak giriş yapıldı",
+    "appLabel": "Uygulama",
+    "dashboard": "Panel",
+    "messages": "Mesajlar",
+    "search": "Ara"
   },
   "language": {
     "label": "Dil",
@@ -93,10 +97,37 @@
   },
   "dashboard": {
     "title": "Panel",
-    "welcome": "Hoş geldin, {{username}}!"
-  },
-  "createProfile": {
-    "title": "Profilini oluştur"
+    "profile": {
+      "noLocation": "Henüz konum yok",
+      "localTime": "Yerel saat {{time}} ({{zone}})",
+      "memberSince": "{{date}} tarihinden beri üye",
+      "edit": "Profili düzenle",
+      "view": "Profilimi gör"
+    },
+    "onboarding": {
+      "profile": {
+        "title": "Profilini tamamla",
+        "text": "İnsanlarla tanışmak için Hakkında bölümünü doldur ve bir profil fotoğrafı yükle!",
+        "progress": "Profil",
+        "action": "Profili tamamla"
+      },
+      "home": {
+        "title": "“Evim” bilgilerini ekle",
+        "text": "Misafir ağırlamak için uyuma düzenini, ev kurallarını ve evinin bir tanımını ekle.",
+        "action": "Ev bilgilerini ekle"
+      }
+    },
+    "requests": {
+      "incomingTitle": "Gelen istekler",
+      "outgoingTitle": "Yaklaşan konaklamalar",
+      "seeAll": "Tümünü gör",
+      "accept": "Kabul et",
+      "reject": "Reddet",
+      "incomingEmpty": "Henüz istek yok. Bir gezgin seninle kalmak istediğinde burada görünür.",
+      "outgoingEmpty": "Henüz planlanmış konaklama yok. Ev sahibi bulmak için bir şehir ara.",
+      "loadError": "Bunlar şu anda yüklenemedi.",
+      "alreadyAnswered": "Bu isteğe zaten yanıt verilmiş."
+    }
   },
   "about": {
     "title": "Hakkımızda",
@@ -115,5 +146,167 @@
   "errors": {
     "network": "Sunucuya ulaşılamadı. Bağlantını kontrol edip tekrar dene.",
     "unexpected": "Bir şeyler ters gitti. Lütfen tekrar dene."
+  },
+  "notifications": {
+    "label": "Bildirimler",
+    "labelUnread_one": "Bildirimler, {{count}} okunmamış",
+    "labelUnread_other": "Bildirimler, {{count}} okunmamış",
+    "title": "Bildirimler",
+    "markAllRead": "Tümünü okundu say",
+    "welcome": {
+      "title": "Couchy’ye hoş geldin!",
+      "text": "Bir ev sahibi bul ya da evini gezginlere aç."
+    },
+    "completeProfile": {
+      "title": "Profilini tamamla",
+      "text": "Fotoğrafı ve Hakkında bölümü olan profiller daha çok yanıt alır."
+    },
+    "addHome": {
+      "title": "Misafir ağırlamaya hazır mısın?",
+      "text": "Gezginler sana istek gönderebilsin diye “Evim” bilgilerini ekle."
+    }
+  },
+  "account": {
+    "label": "Hesap menüsü",
+    "signedInAs": "Giriş yapan",
+    "settings": "Hesap ayarları"
+  },
+  "requestStatus": {
+    "PENDING": "Bekliyor",
+    "ACCEPTED": "Kabul edildi",
+    "REJECTED": "Reddedildi"
+  },
+  "userProfile": {
+    "title": "Profil"
+  },
+  "gender": {
+    "Woman": "Kadın",
+    "Man": "Erkek",
+    "Non-binary": "Non-binary",
+    "Other": "Diğer"
+  },
+  "pronouns": {
+    "she/her": "she/her (o, kadın)",
+    "he/him": "he/him (o, erkek)",
+    "they/them": "they/them"
+  },
+  "createProfile": {
+    "title": "Profilini oluştur",
+    "subtitle": "Gezginlere ve ev sahiplerine kendini anlat. Yaklaşık iki dakika sürer.",
+    "progress_one": "3 bölümden {{count}} tanesi tamam",
+    "progress_other": "3 bölümden {{count}} tanesi tamam",
+    "choose": "Seç…",
+    "preferNotToSay": "Belirtmek istemiyorum",
+    "about": {
+      "title": "Hakkında",
+      "text": "Ev sahiplerinin ve gezginlerin ilk okuduğu kısım burası.",
+      "firstName": "Ad",
+      "lastName": "Soyad",
+      "gender": "Cinsiyet",
+      "pronouns": "Zamirler",
+      "about": "Hakkında",
+      "aboutPlaceholder": "——— H A K K I N D A ———\n\n——— H O B İ L E R ———\n\n——— DAHA ÖNCE HANGİ YERLERE GİTTİN? ———\n\n——— NE YAPMAYI SEVERSİN? ———\n\n——— EN ÇOK HANGİ MÜZİKLERİ SEVERSİN? ———",
+      "aboutHint": "{{min}} ile {{max}} kelime arası.",
+      "words_one": "{{count}} / {{max}} kelime",
+      "words_other": "{{count}} / {{max}} kelime",
+      "languages": "Konuştuğun diller",
+      "customPronouns": "Kendim yazayım…",
+      "yourPronouns": "Zamirlerin",
+      "yourPronounsPlaceholder": "ör. xe/xem"
+    },
+    "photo": {
+      "add": "Profil fotoğrafı ekle",
+      "change": "Fotoğrafı değiştir",
+      "hint": "JPG veya PNG, en fazla 5 MB. Fotoğraflar henüz kaydedilmiyor; bu bir önizleme.",
+      "notImage": "Bir resim dosyası seç.",
+      "tooBig": "Fotoğraf en fazla 5 MB olmalı."
+    },
+    "languages": {
+      "placeholder": "Bir dil ya da lehçe yaz",
+      "addMore": "Başka bir dil ekle…",
+      "hint": "Her dil ya da lehçe olur, ör. Kürtçe (Gorani). Her birinden sonra Enter’a bas ya da virgül koy.",
+      "remove": "{{language}} dilini kaldır",
+      "addOwn": "“{{language}}” ekle",
+      "ownDetail": "Tam yazdığın gibi",
+      "full": "En fazla {{max}} dil"
+    },
+    "hosting": {
+      "title": "Misafir ağırlama ve buluşma",
+      "text": "Bunları istediğin zaman değiştirebilirsin.",
+      "canHost": "Gezgin ağırlayabilir misin?",
+      "wantsToMeet": "Gezginlerle buluşmak ister misin?",
+      "options": {
+        "CAN_HOST": {
+          "title": "Evet, ağırlayabilirim",
+          "text": "Gezginler sana konaklama isteği gönderebilir."
+        },
+        "MAY_HOST": {
+          "title": "Belki",
+          "text": "Tarihlere bağlı. Bana sor."
+        },
+        "CANT_HOST": {
+          "title": "Şu an değil",
+          "text": "Gezmek ve insanlarla tanışmak için buradayım."
+        }
+      }
+    },
+    "meeting": {
+      "options": {
+        "CAN_MEET": {
+          "title": "Evet, buluşalım",
+          "text": "Kahve, yürüyüş ya da şehrimde bir tur."
+        },
+        "MAY_MEET": {
+          "title": "Belki",
+          "text": "Planlarımız uyarsa."
+        },
+        "CANT_MEET": {
+          "title": "Hayır",
+          "text": "Şu an değil."
+        }
+      }
+    },
+    "location": {
+      "title": "Nerede yaşıyorsun?",
+      "text": "Diğerleri yalnızca çevresindeki yaklaşık 3 km’lik bir alanı görür, adresini asla görmez.",
+      "search": "Şehir veya semt",
+      "placeholder": "örn. Kadıköy, Kreuzberg, Brooklyn",
+      "searchError": "Yer arama şu an çalışmıyor. Birazdan tekrar dene.",
+      "noResults": "Şehir veya semt bulunamadı. Başka bir yazımı dene.",
+      "city": "Şehir",
+      "district": "Semt (isteğe bağlı)",
+      "country": "Ülke",
+      "mapLabel": "Bölgenin haritası. Taşımak için tıkla.",
+      "mapHint": "Bir öneri seç ya da bölgeni taşımak için haritaya tıkla.",
+      "noPlaceThere": "Orada bir şehir bulamadık. Aramayı dene."
+    },
+    "preview": {
+      "title": "Diğerleri seni böyle görecek",
+      "live": "Canlı önizleme",
+      "onlineNow": "Şu an çevrimiçi",
+      "yourName": "Adın",
+      "livesIn": "Yaşadığı yer",
+      "localTime": "Yerel saat",
+      "lastOnline": "Son görülme",
+      "now": "Şimdi",
+      "nowDetail": "düzenlerken",
+      "speaks": "Konuştuğu diller",
+      "noLanguages": "Konuştuğun dilleri ekle",
+      "about": "Hakkında",
+      "noAbout": "Hakkında yazın burada görünecek."
+    },
+    "homeLater": "Ev bilgilerini (yatak, ev kuralları, wifi…) daha sonra panelinden ekleyebilirsin.",
+    "submit": "Profilimi oluştur",
+    "submitting": "Oluşturuluyor…",
+    "errors": {
+      "required": "Bu alan zorunlu.",
+      "choose": "Birini seç.",
+      "aboutTooShort": "En az 10 kelime yaz.",
+      "aboutTooLong": "En fazla 500 kelime yaz.",
+      "languages": "En az bir dil ekle.",
+      "place": "Şehrini veya semtini ara ve listeden seç.",
+      "checkFields": "Lütfen işaretli alanları düzelt.",
+      "rejected": "Profil kaydedilmedi: {{message}}"
+    }
   }
 }

@@ -9,7 +9,11 @@
     "login": "Log in",
     "register": "Sign up",
     "logout": "Log out",
-    "signedInAs": "Signed in as {{username}}"
+    "signedInAs": "Signed in as {{username}}",
+    "appLabel": "App",
+    "dashboard": "Dashboard",
+    "messages": "Messages",
+    "search": "Search"
   },
   "language": {
     "label": "Language",
@@ -93,10 +97,37 @@
   },
   "dashboard": {
     "title": "Dashboard",
-    "welcome": "Welcome, {{username}}!"
-  },
-  "createProfile": {
-    "title": "Create your profile"
+    "profile": {
+      "noLocation": "No location yet",
+      "localTime": "{{time}} local time ({{zone}})",
+      "memberSince": "Member since {{date}}",
+      "edit": "Edit profile",
+      "view": "View my profile"
+    },
+    "onboarding": {
+      "profile": {
+        "title": "Complete your profile",
+        "text": "Fill in your About section and upload a profile photo to meet people!",
+        "progress": "Profile",
+        "action": "Complete profile"
+      },
+      "home": {
+        "title": "Add your “My Home” details",
+        "text": "Fill in your sleeping arrangements, house rules, and a description of your place to host people.",
+        "action": "Add home details"
+      }
+    },
+    "requests": {
+      "incomingTitle": "Upcoming requests",
+      "outgoingTitle": "Upcoming stays",
+      "seeAll": "See all",
+      "accept": "Accept",
+      "reject": "Reject",
+      "incomingEmpty": "No requests yet. When a traveler asks to stay with you, it shows up here.",
+      "outgoingEmpty": "No stays planned yet. Search for a city to find a host.",
+      "loadError": "Could not load these right now.",
+      "alreadyAnswered": "This request was already answered."
+    }
   },
   "about": {
     "title": "About us",
@@ -115,5 +146,167 @@
   "errors": {
     "network": "We could not reach the server. Check your connection and try again.",
     "unexpected": "Something went wrong. Please try again."
+  },
+  "notifications": {
+    "label": "Notifications",
+    "labelUnread_one": "Notifications, {{count}} unread",
+    "labelUnread_other": "Notifications, {{count}} unread",
+    "title": "Notifications",
+    "markAllRead": "Mark all as read",
+    "welcome": {
+      "title": "Welcome to Couchy!",
+      "text": "Find a host, or open your home to travelers."
+    },
+    "completeProfile": {
+      "title": "Complete your profile",
+      "text": "Profiles with a photo and an About section get more replies."
+    },
+    "addHome": {
+      "title": "Ready to host?",
+      "text": "Add your “My Home” details so travelers can send you requests."
+    }
+  },
+  "account": {
+    "label": "Account menu",
+    "signedInAs": "Signed in as",
+    "settings": "Account settings"
+  },
+  "requestStatus": {
+    "PENDING": "Pending",
+    "ACCEPTED": "Accepted",
+    "REJECTED": "Rejected"
+  },
+  "userProfile": {
+    "title": "Profile"
+  },
+  "gender": {
+    "Woman": "Woman",
+    "Man": "Man",
+    "Non-binary": "Non-binary",
+    "Other": "Other"
+  },
+  "pronouns": {
+    "she/her": "she/her",
+    "he/him": "he/him",
+    "they/them": "they/them"
+  },
+  "createProfile": {
+    "title": "Create your profile",
+    "subtitle": "Tell travelers and hosts who you are. It takes about two minutes.",
+    "progress_one": "{{count}} of 3 sections done",
+    "progress_other": "{{count}} of 3 sections done",
+    "choose": "Choose…",
+    "preferNotToSay": "Prefer not to say",
+    "about": {
+      "title": "About you",
+      "text": "This is what hosts and travelers read first.",
+      "firstName": "First name",
+      "lastName": "Last name",
+      "gender": "Gender",
+      "pronouns": "Pronouns",
+      "about": "About you",
+      "aboutPlaceholder": "——— A B O U T   Y O U ———\n\n——— H O B B I E S ———\n\n——— WHICH PLACES HAVE YOU BEEN TO? ———\n\n——— WHAT DO YOU LIKE TO DO? ———\n\n——— WHAT MUSIC DO YOU LIKE MOST? ———",
+      "aboutHint": "Between {{min}} and {{max}} words.",
+      "words_one": "{{count}} / {{max}} words",
+      "words_other": "{{count}} / {{max}} words",
+      "languages": "Languages you speak",
+      "customPronouns": "Write my own…",
+      "yourPronouns": "Your pronouns",
+      "yourPronounsPlaceholder": "e.g. xe/xem"
+    },
+    "photo": {
+      "add": "Add a profile photo",
+      "change": "Change photo",
+      "hint": "JPG or PNG, up to 5 MB. Photos are not saved yet; this is a preview.",
+      "notImage": "Choose an image file.",
+      "tooBig": "The photo must be 5 MB or smaller."
+    },
+    "languages": {
+      "placeholder": "Type a language or dialect",
+      "addMore": "Add another…",
+      "hint": "Any language or dialect, e.g. Kurdish (Gorani). Press Enter or type a comma after each one.",
+      "remove": "Remove {{language}}",
+      "addOwn": "Add “{{language}}”",
+      "ownDetail": "Just as you wrote it",
+      "full": "Up to {{max}} languages"
+    },
+    "hosting": {
+      "title": "Hosting & meeting",
+      "text": "You can change these any time.",
+      "canHost": "Can you host travelers?",
+      "wantsToMeet": "Want to meet up with travelers?",
+      "options": {
+        "CAN_HOST": {
+          "title": "Yes, I can host",
+          "text": "Travelers can send you stay requests."
+        },
+        "MAY_HOST": {
+          "title": "Maybe",
+          "text": "It depends on the dates. Ask me."
+        },
+        "CANT_HOST": {
+          "title": "Not right now",
+          "text": "I am here to travel and to meet people."
+        }
+      }
+    },
+    "meeting": {
+      "options": {
+        "CAN_MEET": {
+          "title": "Yes, let’s meet",
+          "text": "Coffee, a walk, a tour of my city."
+        },
+        "MAY_MEET": {
+          "title": "Maybe",
+          "text": "If our plans line up."
+        },
+        "CANT_MEET": {
+          "title": "No",
+          "text": "Not at the moment."
+        }
+      }
+    },
+    "location": {
+      "title": "Where do you live?",
+      "text": "Others only see an area of about 3 km around it, never your address.",
+      "search": "City or district",
+      "placeholder": "e.g. Kadıköy, Kreuzberg, Brooklyn",
+      "searchError": "Place search is not available right now. Try again in a moment.",
+      "noResults": "No city or district found. Try another spelling.",
+      "city": "City",
+      "district": "District (optional)",
+      "country": "Country",
+      "mapLabel": "Map of your area. Click to move it.",
+      "mapHint": "Pick a suggestion, or click the map to move your area.",
+      "noPlaceThere": "We could not find a city there. Try searching instead."
+    },
+    "preview": {
+      "title": "How others will see you",
+      "live": "Live preview",
+      "onlineNow": "Online now",
+      "yourName": "Your name",
+      "livesIn": "Lives in",
+      "localTime": "Local time",
+      "lastOnline": "Last online",
+      "now": "Now",
+      "nowDetail": "while you edit",
+      "speaks": "Speaks",
+      "noLanguages": "Add the languages you speak",
+      "about": "About",
+      "noAbout": "Your About text shows here."
+    },
+    "homeLater": "Your home details (beds, house rules, wifi…) come later, from your dashboard.",
+    "submit": "Create my profile",
+    "submitting": "Creating…",
+    "errors": {
+      "required": "This field is required.",
+      "choose": "Choose one.",
+      "aboutTooShort": "Write at least 10 words.",
+      "aboutTooLong": "Keep it to 500 words or fewer.",
+      "languages": "Add at least one language.",
+      "place": "Search for your city or district and pick it from the list.",
+      "checkFields": "Please fix the highlighted fields.",
+      "rejected": "The profile was not saved: {{message}}"
+    }
   }
 }

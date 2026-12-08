@@ -4,7 +4,16 @@ import { RootLayout } from './components/RootLayout';
 import AboutPage from './pages/AboutPage';
 import HomePage from './pages/HomePage';
 import LoginPage from './pages/LoginPage';
-import { CreateProfilePage, DashboardPage, NotFoundPage, SearchPage } from './pages/placeholders';
+import DashboardPage from './pages/dashboard/DashboardPage';
+import CreateProfilePage from './pages/profile/CreateProfilePage';
+import {
+  EditProfilePage,
+  MessagesPage,
+  NotFoundPage,
+  SearchPage,
+  SettingsPage,
+  UserProfilePage,
+} from './pages/placeholders';
 import RegisterPage from './pages/RegisterPage';
 
 export const routes: RouteObject[] = [
@@ -27,11 +36,15 @@ export const routes: RouteObject[] = [
         element: <RequireAuth />,
         children: [
           { path: 'profile/create', element: <CreateProfilePage /> },
+          { path: 'settings', element: <SettingsPage /> },
           // Signed in and has a profile: everything that lets the user act on Couchy goes here.
           {
             element: <RequireProfile />,
             children: [
               { path: 'dashboard', element: <DashboardPage /> },
+              { path: 'messages', element: <MessagesPage /> },
+              { path: 'profile/edit', element: <EditProfilePage /> },
+              { path: 'profiles/:profileId', element: <UserProfilePage /> },
             ],
           },
         ],

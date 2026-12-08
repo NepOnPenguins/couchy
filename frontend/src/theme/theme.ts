@@ -4,8 +4,8 @@ export type Theme = 'light' | 'dark';
 export const THEME_STORAGE_KEY = 'couchy.theme';
 
 const THEME_COLORS: Record<Theme, string> = {
-  light: '#f7f5fb',
-  dark: '#15121d',
+  light: '#f5f3ec',
+  dark: '#0f1d17',
 };
 
 function isTheme(value: unknown): value is Theme {

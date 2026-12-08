@@ -65,7 +65,8 @@ For development without Docker, API endpoints and design notes, see
 ## Status
 
 Done: accounts, profiles, approximate locations, stay requests (API), and the
-web app's start page, login, sign-up and about pages.
+web app's start page, login, sign-up, about page, profile creation (with a
+location picker) and dashboard.
 
-Next: the profile creation page with a location picker, search results, and the
-dashboard for stay requests.
+Next: editing the profile and home details, search results, member profiles and
+Messages.

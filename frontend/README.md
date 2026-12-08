@@ -45,6 +45,7 @@ in Docker.
 |---|---|---|
 | `VITE_API_URL` | `http://localhost:5080` | API base URL. Docker compose serves the API on `http://localhost:8080`. |
 | `VITE_DEMO_HOSTS` | `true` | `false` hides the sample hosts on the start page map. |
+| `VITE_GEOCODER_URL` | `https://photon.komoot.io` | Photon server for the place search when creating a profile. |
 
 ## How it is put together
 
@@ -74,8 +75,9 @@ src/
   or uses different `{{placeholders}}`. The language is picked from the browser
   the first time, then remembered.
 - **Light / dark theme.** `src/styles/global.css` defines every color, radius
-  and shadow as a token on `:root` (purple and white, with an orange accent),
-  and redefines them under `:root[data-theme='dark']` (purple-black). The first
+  and shadow as a token on `:root` (cream and forest green, with an orange
+  accent), and redefines them under `:root[data-theme='dark']` ("Forest":
+  green-black with mint and orange). The first
   visit follows the operating system; the toggle's choice is remembered. A small
   script in `index.html` applies the theme before the first paint, so there is
   no white flash.
@@ -102,12 +104,36 @@ src/
   usage terms (see the
   [tile usage policy](https://operations.osmfoundation.org/policies/tiles/)).
 
+- **Create profile.** `src/pages/profile/` holds the form (About you, Hosting &
+  meeting, Where you live) and a live preview card of how others will see the
+  profile. Pronouns can be picked or written in ("Write my own…"), languages
+  are free text with suggestions, so dialects like "Kurdish (Gorani)" work, and
+  the about text (10 to 500 words) shows writing prompts while it is empty. The place search uses [Photon](https://photon.komoot.io)
+  (OpenStreetMap data, no API key; `VITE_GEOCODER_URL` points it at another
+  Photon server), and clicking the map looks up the area around that point.
+  The city and district it finds can be corrected by hand. The exact point is
+  sent once; the backend stores only a shifted one. A user without a profile
+  who lands on the dashboard is sent here; other pages show a "create your
+  profile first" prompt.
+
 ## Status
 
-Done: start page (purple panel, search, host numbers, map with photo pins,
-clustering and sample hosts),
-Login, Register, About us, TR/EN switch, light/dark theme, session handling and
-the profile gate.
+Done: start page (green panel, search, host numbers, map with photo pins,
+clustering and sample hosts), Login, Register, About us, TR/EN switch,
+light/dark theme, session handling, the profile gate, **profile creation**, and
+the **dashboard**: profile card, onboarding cards, upcoming requests (accept /
+reject) and upcoming stays, plus the signed-in top bar with Dashboard, Messages
+and Search.
 
-Placeholders for the next parts: profile creation (with the Leaflet map),
-search results and the dashboard.
+Mock services and placeholders (same interface a real API would have):
+
+- **Notifications** (`src/services/mock/`): a few fixed notifications; "read"
+  is kept in the browser.
+- **Member since** (`src/services/mock/`): the backend does not return the
+  sign-up date yet, so the first time this browser sees the user counts.
+- **Profile photo**: can be picked and previewed while creating a profile, but
+  is not uploaded (no backend yet).
+- **Last online**: the preview card shows "now"; the backend does not track it.
+
+Placeholders for the next parts: editing the profile and home details, a
+member's profile page, search results, Messages and account settings.

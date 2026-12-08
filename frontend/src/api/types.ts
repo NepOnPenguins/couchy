@@ -56,3 +56,30 @@ export interface ProfileResponse {
   hostingStatus: HostingStatus;
   meetingStatus: MeetingStatus;
 }
+
+export type RequestStatus = 'PENDING' | 'ACCEPTED' | 'REJECTED';
+
+/** A stay request. createdAt is the server's local time without a time zone ("2026-12-01T14:32:10"). */
+export interface StayRequestResponse {
+  id: number;
+  travelerProfileId: number;
+  travelerUsername: string | null;
+  hostProfileId: number;
+  hostUsername: string | null;
+  initialMessage: string | null;
+  status: RequestStatus;
+  createdAt: string;
+}
+
+/** POST /api/v1/profiles/me/create. Gender and pronouns may be null ("prefer not to say"). */
+export interface CreateProfileRequest {
+  firstName: string;
+  lastName: string;
+  about: string;
+  gender: string | null;
+  pronouns: string | null;
+  languages: string;
+  hostingStatus: HostingStatus;
+  meetingStatus: MeetingStatus;
+  location: { country: string; city: string; district: string | null; latitude: number; longitude: number };
+}

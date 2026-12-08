@@ -33,7 +33,7 @@ public class ProfileService
             throw ApiException.BadRequest("Last name is required");
         if (string.IsNullOrWhiteSpace(request.About))
             throw ApiException.BadRequest("About section is required");
-        ValidateAboutWordCount(request.About);
+        ValidateAbout(request.About);
         if (string.IsNullOrWhiteSpace(request.Languages))
             throw ApiException.BadRequest("Languages are required");
         if (request.HostingStatus == null)
@@ -93,7 +93,7 @@ public class ProfileService
         {
             if (string.IsNullOrWhiteSpace(request.About))
                 throw ApiException.BadRequest("About cannot be blank");
-            ValidateAboutWordCount(request.About);
+            ValidateAbout(request.About);
 
             profile.About = request.About;
         }
@@ -221,12 +221,16 @@ public class ProfileService
     private static string? NullIfBlank(string? value) =>
         string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 
-    /// <summary>The about text must have at least 10 words, on create and on update.</summary>
-    private static void ValidateAboutWordCount(string about)
+    /// <summary>The about text must have 10 to 500 words and fit in 5000 characters, on create and on update.</summary>
+    private static void ValidateAbout(string about)
     {
         var wordCount = about.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Length;
-        if (wordCount < 10)
-            throw ApiException.BadRequest("About must contain at least 10 words");
+        if (wordCount < Profile.AboutMinWords)
+            throw ApiException.BadRequest($"About must contain at least {Profile.AboutMinWords} words");
+        if (wordCount > Profile.AboutMaxWords)
+            throw ApiException.BadRequest($"About must contain at most {Profile.AboutMaxWords} words");
+        if (about.Length > Profile.AboutMaxLength)
+            throw ApiException.BadRequest($"About must be at most {Profile.AboutMaxLength} characters");
     }
 
     private static HostingStatus? ParseHostingStatus(string? value)

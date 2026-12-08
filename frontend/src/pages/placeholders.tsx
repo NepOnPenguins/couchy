@@ -2,10 +2,8 @@
 // navigation, the login redirects and the "create your profile first" gate work end to end.
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, Navigate, useSearchParams } from 'react-router';
-import { useAuth } from '../auth/AuthContext';
+import { Link, useSearchParams } from 'react-router';
 import { SearchBar } from '../components/SearchBar';
-import { Spinner } from '../components/Spinner';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
 function ComingSoon({ title, children }: { title: string; children?: ReactNode }) {
@@ -20,23 +18,24 @@ function ComingSoon({ title, children }: { title: string; children?: ReactNode }
   );
 }
 
-export function DashboardPage() {
+export function MessagesPage() {
   const { t } = useTranslation();
-  const { username } = useAuth();
-  return (
-    <ComingSoon title={t('dashboard.title')}>
-      {username && <p className="lead">{t('dashboard.welcome', { username })}</p>}
-    </ComingSoon>
-  );
+  return <ComingSoon title={t('nav.messages')} />;
 }
 
-export function CreateProfilePage() {
+export function EditProfilePage() {
   const { t } = useTranslation();
-  const { profileStatus } = useAuth();
+  return <ComingSoon title={t('dashboard.profile.edit')} />;
+}
 
-  if (profileStatus === 'loading') return <Spinner />;
-  if (profileStatus === 'exists') return <Navigate to="/dashboard" replace />;
-  return <ComingSoon title={t('createProfile.title')} />;
+export function UserProfilePage() {
+  const { t } = useTranslation();
+  return <ComingSoon title={t('userProfile.title')} />;
+}
+
+export function SettingsPage() {
+  const { t } = useTranslation();
+  return <ComingSoon title={t('account.settings')} />;
 }
 
 export function SearchPage() {

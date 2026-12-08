@@ -6,7 +6,7 @@ namespace Couchy.Api.Dtos;
 // required, and the PATCH endpoints only change the fields that were sent.
 
 /// <summary>
-/// Required: firstName, lastName, about (10+ words), languages, hostingStatus,
+/// Required: firstName, lastName, about (10 to 500 words), languages, hostingStatus,
 /// meetingStatus and location. Optional: gender and pronouns ("prefer not to say"
 /// is sent as null or an empty string).
 /// </summary>

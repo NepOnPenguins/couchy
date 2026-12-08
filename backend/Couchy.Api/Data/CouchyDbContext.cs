@@ -51,7 +51,7 @@ public class CouchyDbContext : DbContext
             e.Property(p => p.Languages).HasColumnName("languages");
             e.Property(p => p.HostingStatus).HasColumnName("hosting_status").HasConversion<string>();
             e.Property(p => p.MeetingStatus).HasColumnName("meeting_status").HasConversion<string>();
-            e.Property(p => p.About).HasColumnName("about").HasMaxLength(1000);
+            e.Property(p => p.About).HasColumnName("about").HasMaxLength(Profile.AboutMaxLength);
 
             // One user has at most one profile (this also creates the unique index on user_id).
             e.HasOne(p => p.User)

@@ -4,6 +4,11 @@ namespace Couchy.Api.Entities;
 
 public class Profile
 {
+    // The about text: 10 to 500 words, and never more than 5000 characters (the column size).
+    public const int AboutMinWords = 10;
+    public const int AboutMaxWords = 500;
+    public const int AboutMaxLength = 5000;
+
     public long ProfileId { get; set; }
 
     public long UserId { get; set; }

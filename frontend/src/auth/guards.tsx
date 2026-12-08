@@ -20,11 +20,15 @@ export function RequireAuth() {
 /**
  * Routes inside need a profile. Without one the user sees a prompt to create it
  * instead of the page, so nothing (requests, messages, ...) can be done before that.
+ * The dashboard sends them to profile creation directly.
  */
 export function RequireProfile() {
   const { profileStatus } = useAuth();
+  const location = useLocation();
 
   if (profileStatus === 'exists') return <Outlet />;
+  // The dashboard is where everyone lands after signing in: without a profile, start creating it.
+  if (profileStatus === 'missing' && location.pathname === '/dashboard') return <Navigate to="/profile/create" replace />;
   if (profileStatus === 'loading' || profileStatus === 'idle') return <Spinner />;
   return <ProfileRequired />;
 }
