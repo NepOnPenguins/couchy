@@ -41,6 +41,19 @@ export function renderApp(initialEntry: InitialEntry = '/', options: { token?: s
   return { ...result, router };
 }
 
+/** A small file the photo pickers accept. */
+export function testImage(name = 'photo.jpg', type = 'image/jpeg'): File {
+  return new File(['image bytes'], name, { type });
+}
+
+/** What a multipart request sent: its repeated fields as lists (files by name). */
+export function formFields(body: RequestInit['body']): Record<string, string[]> {
+  const fields: Record<string, string[]> = {};
+  if (!(body instanceof FormData)) return fields;
+  for (const [key, value] of body.entries()) (fields[key] ??= []).push(typeof value === 'string' ? value : value.name);
+  return fields;
+}
+
 /** A complete profile as the API returns it. */
 export function testProfile(overrides: Partial<ProfileResponse> = {}): ProfileResponse {
   return {
@@ -56,6 +69,8 @@ export function testProfile(overrides: Partial<ProfileResponse> = {}): ProfileRe
     languages: 'Turkish, English',
     hostingStatus: 'CAN_HOST',
     meetingStatus: 'CAN_MEET',
+    avatarUrl: null,
+    photos: [],
     ...overrides,
   };
 }

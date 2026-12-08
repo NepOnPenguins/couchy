@@ -13,6 +13,10 @@ export interface AuthContextValue {
   username: string | null;
   isAuthenticated: boolean;
   profileStatus: ProfileStatus;
+  /** Full address of the signed-in user's profile picture, or null (initials are shown then). */
+  avatarUrl: string | null;
+  /** Shows a newly uploaded profile picture in the top bar without loading the profile again. */
+  setAvatarUrl: (url: string | null) => void;
   /** True after the session ended on its own (expired or rejected token), until the next sign-in. */
   sessionExpired: boolean;
   /** Stores a token returned by login or register and starts the profile check. */

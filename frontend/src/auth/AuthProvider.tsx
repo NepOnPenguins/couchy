@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { setUnauthorizedHandler } from '../api/client';
+import { photoSrc } from '../api/photos';
 import { profileService } from '../services/profileService';
 import { AuthContext, type AuthContextValue, type ProfileStatus } from './AuthContext';
 import type { LoginLocationState } from './redirect';
@@ -16,6 +17,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [token, setToken] = useState<string | null>(getStoredValidToken);
   const [profileStatus, setProfileStatus] = useState<ProfileStatus>(() => (token ? 'loading' : 'idle'));
   const [profileCheck, setProfileCheck] = useState(0);
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const [sessionExpired, setSessionExpired] = useState(false);
 
   // The redirect after a 401 needs the current location, without re-registering the handler on every navigation.
@@ -36,6 +38,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     tokenStorage.clear();
     setToken(null);
     setProfileStatus('idle');
+    setAvatarUrl(null);
   }, []);
 
   const signOut = useCallback(() => {
@@ -92,7 +95,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     profileService
       .getMyProfile(controller.signal)
-      .then((profile) => setProfileStatus(profile ? 'exists' : 'missing'))
+      .then((profile) => {
+        setProfileStatus(profile ? 'exists' : 'missing');
+        setAvatarUrl(photoSrc(profile?.avatarUrl));
+      })
       .catch(() => {
         if (controller.signal.aborted) return;
         // After a 401 the user is already signed out (status 'idle') by expireSession.
@@ -108,12 +114,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       username: token ? (decodeToken(token)?.sub ?? null) : null,
       isAuthenticated: token !== null,
       profileStatus,
+      avatarUrl,
+      setAvatarUrl,
       sessionExpired,
       signIn,
       signOut,
       refreshProfileStatus,
     }),
-    [token, profileStatus, sessionExpired, signIn, signOut, refreshProfileStatus],
+    [token, profileStatus, avatarUrl, sessionExpired, signIn, signOut, refreshProfileStatus],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

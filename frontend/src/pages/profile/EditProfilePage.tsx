@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useSearchParams } from 'react-router';
+import { Link, useLocation, useSearchParams } from 'react-router';
 import { ApiError } from '../../api/client';
 import { genericErrorKey } from '../../api/errors';
+import { photoSrc } from '../../api/photos';
 import type { ProfileResponse, UpdateHomeRequest } from '../../api/types';
 import { useAuth } from '../../auth/AuthContext';
 import { Spinner } from '../../components/Spinner';
@@ -15,6 +16,7 @@ import { AboutFields, HostingFields, LocationFields } from './ProfileFields';
 import { ProfilePreviewCard } from './ProfilePreviewCard';
 import {
   chosenPronouns,
+  MIN_PHOTOS,
   pickErrors,
   profileToFormValues,
   SAVED_PLACE_ID,
@@ -22,8 +24,14 @@ import {
   toLocationRequest,
   validateProfile,
 } from './profileForm';
-import { usePhotoPreview, useProfileForm } from './useProfileForm';
+import { useProfileForm } from './useProfileForm';
 import { useMyProfile } from './useMyProfile';
+import { useAvatar, usePhotoGallery } from './usePhotos';
+
+/** Router state the create page sends when the profile was saved but its photos were not. */
+export interface EditLocationState {
+  photosFailed?: boolean;
+}
 
 type Tab = 'about' | 'home';
 const TABS: Tab[] = ['about', 'home'];
@@ -47,17 +55,22 @@ interface Notice {
 
 function EditProfileForm({ profile }: { profile: ProfileResponse }) {
   const { t } = useTranslation();
-  const { username } = useAuth();
+  const { username, setAvatarUrl } = useAuth();
   const [params, setParams] = useSearchParams();
+  const photosFailed = (useLocation().state as EditLocationState | null)?.photosFailed === true;
   // ?tab=home opens the second tab (the dashboard's "Add home details" links there).
   const tab: Tab = params.get('tab') === 'home' || params.get('section') === 'home' ? 'home' : 'about';
   const tabRefs = useRef<Record<Tab, HTMLButtonElement | null>>({ about: null, home: null });
   const noticeRef = useRef<HTMLParagraphElement>(null);
 
-  const [notice, setNotice] = useState<Notice | null>(null);
+  const [notice, setNotice] = useState<Notice | null>(() =>
+    photosFailed ? { tab: 'about', kind: 'error', text: t('createProfile.photos.uploadFailed') } : null,
+  );
   const [saving, setSaving] = useState<Tab | null>(null);
   const form = useProfileForm(profileToFormValues(profile), () => setNotice(null));
-  const photo = usePhotoPreview();
+  const photo = useAvatar(profile.avatarUrl, () => setNotice(null));
+  const gallery = usePhotoGallery(profile.photos, () => setNotice(null));
+  const [photosInvalid, setPhotosInvalid] = useState(photosFailed);
   const [home, setHome] = useState<HomeFormValues>(() => fromHomeDetails(profile.homeDetails));
   const [homeErrors, setHomeErrors] = useState<HomeErrors>({});
   const { values } = form;
@@ -111,14 +124,22 @@ function EditProfileForm({ profile }: { profile: ProfileResponse }) {
     event.preventDefault();
     if (saving) return;
     const errors = pickErrors(validateProfile(values), 'about');
+    const tooFewPhotos = gallery.items.length < MIN_PHOTOS;
     form.setErrors(errors);
-    if (Object.keys(errors).length > 0) {
+    setPhotosInvalid(tooFewPhotos);
+    if (Object.keys(errors).length > 0 || tooFewPhotos) {
       show({ tab: 'about', kind: 'error', text: t('createProfile.errors.checkFields') });
       return;
     }
     setSaving('about');
     try {
       await profileService.updateAbout(toAboutUpdate(values));
+      if (gallery.changed) gallery.markSaved(await profileService.replacePhotos(gallery.keepIds, gallery.newFiles));
+      if (photo.file) {
+        const avatar = await profileService.setAvatar(photo.file);
+        photo.markSaved(avatar.url);
+        setAvatarUrl(photoSrc(avatar.url));
+      }
       show({ tab: 'about', kind: 'saved', text: t('editProfile.saved') });
     } catch (error) {
       failed('about', error);
@@ -141,8 +162,6 @@ function EditProfileForm({ profile }: { profile: ProfileResponse }) {
 
     const placeChanged = values.place != null && values.place.id !== SAVED_PLACE_ID;
     const request: UpdateHomeRequest = {
-      hostingStatus: values.hostingStatus || undefined,
-      meetingStatus: values.meetingStatus || undefined,
       // Only a newly picked place: the stored one is already shifted and would move again.
       location: placeChanged ? toLocationRequest(values) : undefined,
       // Home details only matter to people who host; the saved ones are kept otherwise.
@@ -229,7 +248,8 @@ function EditProfileForm({ profile }: { profile: ProfileResponse }) {
           {tab === 'about' && (
             <form className="create-profile__form" onSubmit={saveAbout} noValidate>
               {noticeFor('about')}
-              <AboutFields form={form} photo={photo} />
+              <AboutFields form={form} photo={photo} gallery={gallery} photosInvalid={photosInvalid} />
+              <HostingFields form={form} />
               {submitRow('about')}
             </form>
           )}
@@ -239,7 +259,6 @@ function EditProfileForm({ profile }: { profile: ProfileResponse }) {
           {tab === 'home' && (
             <form className="create-profile__form" onSubmit={saveHome} noValidate>
               {noticeFor('home')}
-              <HostingFields form={form} />
               <LocationFields form={form} />
               {hosts ? (
                 <HomeDetailsFields values={home} onChange={changeHome} errors={homeErrors} />

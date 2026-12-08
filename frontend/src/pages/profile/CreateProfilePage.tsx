@@ -9,8 +9,10 @@ import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { profileService } from '../../services/profileService';
 import { AboutFields, HostingFields, LocationFields } from './ProfileFields';
 import { ProfilePreviewCard } from './ProfilePreviewCard';
-import { chosenPronouns, EMPTY_FORM, sectionsDone, toCreateRequest, validateProfile } from './profileForm';
-import { usePhotoPreview, useProfileForm } from './useProfileForm';
+import type { EditLocationState } from './EditProfilePage';
+import { chosenPronouns, EMPTY_FORM, MIN_PHOTOS, sectionsDone, toCreateRequest, validateProfile } from './profileForm';
+import { useProfileForm } from './useProfileForm';
+import { useAvatar, usePhotoGallery } from './usePhotos';
 
 export default function CreateProfilePage() {
   const { profileStatus } = useAuth();
@@ -29,7 +31,9 @@ function CreateProfileForm() {
   const [submitting, setSubmitting] = useState(false);
   const summaryRef = useRef<HTMLParagraphElement>(null);
   const form = useProfileForm(EMPTY_FORM, () => setFormError(null));
-  const photo = usePhotoPreview();
+  const photo = useAvatar(null, () => setFormError(null));
+  const gallery = usePhotoGallery([], () => setFormError(null));
+  const [photosInvalid, setPhotosInvalid] = useState(false);
   const { values } = form;
 
   function showSummary(message: string) {
@@ -43,8 +47,10 @@ function CreateProfileForm() {
     if (submitting) return;
 
     const nextErrors = validateProfile(values);
+    const tooFewPhotos = gallery.items.length < MIN_PHOTOS;
     form.setErrors(nextErrors);
-    if (Object.keys(nextErrors).length > 0) {
+    setPhotosInvalid(tooFewPhotos);
+    if (Object.keys(nextErrors).length > 0 || tooFewPhotos) {
       showSummary(t('createProfile.errors.checkFields'));
       return;
     }
@@ -53,10 +59,6 @@ function CreateProfileForm() {
     setFormError(null);
     try {
       await profileService.create(toCreateRequest(values));
-      refreshProfileStatus();
-      // Hosts go on to describe their home; everyone else is done.
-      const hosts = values.hostingStatus === 'CAN_HOST' || values.hostingStatus === 'MAY_HOST';
-      void navigate(hosts ? '/profile/home' : '/dashboard', { replace: true });
     } catch (error) {
       setSubmitting(false);
       if (error instanceof ApiError && error.status === 409) {
@@ -70,7 +72,28 @@ function CreateProfileForm() {
       } else {
         showSummary(t(genericErrorKey(error)));
       }
+      return;
     }
+
+    // Photos can only be uploaded once the profile exists.
+    let photosSaved = true;
+    try {
+      if (photo.file) await profileService.setAvatar(photo.file);
+      await profileService.replacePhotos([], gallery.newFiles);
+    } catch {
+      photosSaved = false;
+    }
+
+    refreshProfileStatus();
+    if (!photosSaved) {
+      // The profile is there, so this form cannot be sent again: add the photos on the edit page.
+      const state: EditLocationState = { photosFailed: true };
+      void navigate('/profile/edit', { replace: true, state });
+      return;
+    }
+    // Hosts go on to describe their home; everyone else is done.
+    const hosts = values.hostingStatus === 'CAN_HOST' || values.hostingStatus === 'MAY_HOST';
+    void navigate(hosts ? '/profile/home' : '/dashboard', { replace: true });
   }
 
   const done = sectionsDone(values);
@@ -106,7 +129,7 @@ function CreateProfileForm() {
             </p>
           )}
 
-          <AboutFields form={form} photo={photo} />
+          <AboutFields form={form} photo={photo} gallery={gallery} photosInvalid={photosInvalid} />
           <HostingFields form={form} />
           <LocationFields form={form} />
 

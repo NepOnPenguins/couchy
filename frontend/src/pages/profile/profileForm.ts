@@ -12,6 +12,12 @@ import type { Place } from '../../services/geocodingService';
 export const MIN_ABOUT_WORDS = 10;
 export const MAX_ABOUT_WORDS = 500;
 export const MAX_ABOUT_LENGTH = 5000;
+// Same limits as the backend (Entities/ProfilePhoto.cs).
+export const MIN_PHOTOS = 3;
+export const MAX_PHOTOS = 6;
+export const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
+/** The image types the backend accepts. */
+export const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
 /** Stored as these English words (the backend keeps free text); shown translated. */
 export const GENDERS = ['Woman', 'Man', 'Non-binary', 'Other'] as const;
@@ -107,11 +113,15 @@ export function validateProfile(v: ProfileFormValues): FormErrors {
 }
 
 const ABOUT_FIELDS: FormField[] = ['firstName', 'lastName', 'gender', 'pronouns', 'customPronouns', 'about', 'languages'];
-const HOME_FIELDS: FormField[] = ['hostingStatus', 'meetingStatus', 'place', 'city'];
+const HOSTING_FIELDS: FormField[] = ['hostingStatus', 'meetingStatus'];
+const HOME_FIELDS: FormField[] = ['place', 'city'];
 
-/** Only the problems of the given fields (the edit page saves its two tabs separately). */
+/**
+ * Only the problems of one tab of the edit page (it saves its two tabs separately): "about" has
+ * who you are and whether you host and meet up, "home" has the place.
+ */
 export function pickErrors(errors: FormErrors, part: 'about' | 'home'): FormErrors {
-  const fields = part === 'about' ? ABOUT_FIELDS : HOME_FIELDS;
+  const fields = part === 'about' ? [...ABOUT_FIELDS, ...HOSTING_FIELDS] : HOME_FIELDS;
   return Object.fromEntries(Object.entries(errors).filter(([field]) => fields.includes(field as FormField))) as FormErrors;
 }
 
@@ -160,7 +170,7 @@ export function toCreateRequest(v: ProfileFormValues): CreateProfileRequest {
   };
 }
 
-/** The body for PATCH /api/v1/profiles/edit/about. Empty gender and pronouns ("" ) clear them. */
+/** The body for PATCH /api/v1/profiles/edit/about. Empty gender and pronouns ("") clear them. */
 export function toAboutUpdate(v: ProfileFormValues): UpdateAboutRequest {
   return {
     firstName: v.firstName.trim(),
@@ -169,6 +179,8 @@ export function toAboutUpdate(v: ProfileFormValues): UpdateAboutRequest {
     gender: chosenGender(v),
     pronouns: chosenPronouns(v),
     languages: v.languages.join(', '),
+    hostingStatus: v.hostingStatus || undefined,
+    meetingStatus: v.meetingStatus || undefined,
   };
 }
 

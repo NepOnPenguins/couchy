@@ -11,14 +11,18 @@ import {
   HOSTING_CHOICES,
   MAX_ABOUT_LENGTH,
   MAX_ABOUT_WORDS,
+  MAX_PHOTOS,
   MAX_PRONOUNS_LENGTH,
   MEETING_CHOICES,
   MIN_ABOUT_WORDS,
+  MIN_PHOTOS,
+  PHOTO_TYPES,
   PREFER_NOT_TO_SAY,
   PRONOUNS,
   SAVED_PLACE_ID,
 } from './profileForm';
-import type { PhotoPreview, ProfileForm } from './useProfileForm';
+import type { ProfileForm } from './useProfileForm';
+import type { AvatarPhoto, PhotoGallery } from './usePhotos';
 
 // Leaflet is big; load the map only when a page with it opens.
 const LocationMap = lazy(() => import('./LocationMap'));
@@ -119,8 +123,110 @@ export function ChoiceGroup<T extends string>({ name, legend, value, choices, la
   );
 }
 
-/** Photo (preview only), names, gender, pronouns, about text and languages. */
-export function AboutFields({ form, photo }: { form: ProfileForm; photo: PhotoPreview }) {
+interface PhotoGalleryFieldProps {
+  gallery: PhotoGallery;
+  /** True after a save was tried with too few photos: the message turns into an error. */
+  invalid: boolean;
+}
+
+/** The 3 to 6 photos: six small slots in a box, with a "+" on each empty one. */
+function PhotoGalleryField({ gallery, invalid }: PhotoGalleryFieldProps) {
+  const { t } = useTranslation();
+  const inputRef = useRef<HTMLInputElement>(null);
+  const titleId = useId();
+  const statusId = useId();
+  const count = gallery.items.length;
+  const enough = count >= MIN_PHOTOS;
+  const slots = Array.from({ length: MAX_PHOTOS }, (_, index) => gallery.items[index] ?? null);
+
+  return (
+    <div
+      className={`photo-gallery${invalid && !enough ? ' photo-gallery--invalid' : ''}`}
+      role="group"
+      aria-labelledby={titleId}
+      aria-describedby={statusId}
+    >
+      <div className="photo-gallery__head">
+        <span id={titleId} className="field__label">
+          {t('createProfile.photos.title')}
+        </span>
+        <span className={enough ? 'field__count field__count--ok' : 'field__count'}>
+          {t('createProfile.photos.count', { count, max: MAX_PHOTOS })}
+        </span>
+      </div>
+
+      {/* Opened by the "+" buttons; several files can be picked at once. */}
+      <input
+        ref={inputRef}
+        type="file"
+        accept={PHOTO_TYPES.join(',')}
+        multiple
+        className="visually-hidden"
+        tabIndex={-1}
+        aria-hidden="true"
+        data-testid="gallery-input"
+        onChange={(event) => {
+          gallery.add(event.target.files);
+          // The same file can be picked again after it was removed.
+          event.target.value = '';
+        }}
+      />
+      <ul className="photo-gallery__slots">
+        {slots.map((item, index) => (
+          <li key={item?.key ?? `empty-${index}`} className="photo-gallery__slot">
+            {item ? (
+              <>
+                <img src={item.url} alt={t('createProfile.photos.photo', { n: index + 1 })} />
+                <button
+                  type="button"
+                  className="photo-gallery__remove"
+                  aria-label={t('createProfile.photos.remove', { n: index + 1 })}
+                  onClick={() => gallery.remove(item.key)}
+                >
+                  <span aria-hidden="true">×</span>
+                </button>
+              </>
+            ) : (
+              <button
+                type="button"
+                className="photo-gallery__add"
+                aria-label={t('createProfile.photos.add')}
+                onClick={() => inputRef.current?.click()}
+              >
+                <span aria-hidden="true">+</span>
+              </button>
+            )}
+          </li>
+        ))}
+      </ul>
+
+      <div id={statusId}>
+        {!enough && (
+          <p className={invalid ? 'field__error' : 'photo-gallery__need'}>
+            {t('createProfile.photos.needMore', { min: MIN_PHOTOS, max: MAX_PHOTOS, count })}
+          </p>
+        )}
+        <p className="field__hint">{t('createProfile.photos.hint', { max: MAX_PHOTOS })}</p>
+      </div>
+      {gallery.problem && (
+        <p className="field__error" role="alert">
+          {gallery.problem}
+        </p>
+      )}
+    </div>
+  );
+}
+
+interface AboutFieldsProps {
+  form: ProfileForm;
+  photo: AvatarPhoto;
+  gallery: PhotoGallery;
+  /** True after a save was tried with fewer than 3 photos. */
+  photosInvalid: boolean;
+}
+
+/** Profile picture, names, gender, pronouns, about text, languages and the 3 to 6 photos. */
+export function AboutFields({ form, photo, gallery, photosInvalid }: AboutFieldsProps) {
   const { t } = useTranslation();
   const { values, errors, update, err } = form;
   const aboutId = useId();
@@ -152,9 +258,12 @@ export function AboutFields({ form, photo }: { form: ProfileForm; photo: PhotoPr
           <input
             id={photoId}
             type="file"
-            accept="image/*"
+            accept={PHOTO_TYPES.join(',')}
             className="visually-hidden"
-            onChange={(event) => photo.choosePhoto(event.target.files?.[0])}
+            onChange={(event) => {
+              photo.choosePhoto(event.target.files?.[0]);
+              event.target.value = '';
+            }}
           />
           <label htmlFor={photoId} className="btn btn--ghost">
             {photo.photoUrl ? t('createProfile.photo.change') : t('createProfile.photo.add')}
@@ -251,6 +360,8 @@ export function AboutFields({ form, photo }: { form: ProfileForm; photo: PhotoPr
         onChange={(languages) => update('languages', languages)}
         error={err('languages')}
       />
+
+      <PhotoGalleryField gallery={gallery} invalid={photosInvalid} />
     </Section>
   );
 }

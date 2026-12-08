@@ -14,16 +14,13 @@ export function placeName(profile: Pick<ProfileResponse, 'location'> | null | un
 
 export type ProfileStep = 'about' | 'languages' | 'location' | 'photo';
 
-/**
- * How complete the profile is, for the "Complete your profile" card.
- * Photos cannot be uploaded yet (no backend), so `photo` is always missing for now.
- */
-export function profileProgress(profile: ProfileResponse, hasPhoto = false): { percent: number; missing: ProfileStep[] } {
+/** How complete the profile is, for the "Complete your profile" card. `photo` is the profile picture. */
+export function profileProgress(profile: ProfileResponse): { percent: number; missing: ProfileStep[] } {
   const checks: Record<ProfileStep, boolean> = {
     about: !!profile.about?.trim(),
     languages: !!profile.languages?.trim(),
     location: profile.location?.latitude != null && profile.location?.longitude != null,
-    photo: hasPhoto,
+    photo: !!profile.avatarUrl,
   };
   const steps = Object.keys(checks) as ProfileStep[];
   const missing = steps.filter((step) => !checks[step]);

@@ -7,7 +7,7 @@ import { Dropdown } from './Dropdown';
 /** The account button in the top bar: account settings and log out. */
 export function AccountMenu({ onLogout }: { onLogout: () => void }) {
   const { t } = useTranslation();
-  const { username } = useAuth();
+  const { username, avatarUrl } = useAuth();
   const name = username ?? '';
 
   return (
@@ -15,12 +15,12 @@ export function AccountMenu({ onLogout }: { onLogout: () => void }) {
       label={t('account.label')}
       triggerClassName="account-btn"
       panelClassName="menu"
-      trigger={<Avatar name={name} size="sm" />}
+      trigger={<Avatar name={name} photoUrl={avatarUrl} size="sm" />}
     >
       {(close) => (
         <>
           <div className="menu__account">
-            <Avatar name={name} size="sm" />
+            <Avatar name={name} photoUrl={avatarUrl} size="sm" />
             <span>
               <span className="menu__muted">{t('account.signedInAs')}</span>
               <span className="menu__strong">{name}</span>

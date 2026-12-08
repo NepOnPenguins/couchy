@@ -134,10 +134,10 @@ describe('Dashboard', () => {
 });
 
 describe('dashboard helpers', () => {
-  it('counts profile steps; the photo is always missing until uploads exist', () => {
+  it('counts profile steps; the photo step is the profile picture', () => {
     expect(profileProgress(testProfile())).toEqual({ percent: 25, missing: ['about', 'location', 'photo'] });
     expect(profileProgress(ME).missing).toEqual(['photo']);
-    expect(profileProgress(ME, true).percent).toBe(100);
+    expect(profileProgress({ ...ME, avatarUrl: '/api/v1/photos/a1' }).percent).toBe(100);
   });
 
   it('needs home details until sleeping arrangement and house rules are set', () => {

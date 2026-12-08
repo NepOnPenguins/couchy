@@ -53,6 +53,11 @@
     "MAY_HOST": "May host",
     "CANT_HOST": "Not hosting"
   },
+  "meetingStatus": {
+    "CAN_MEET": "Open to meet",
+    "MAY_MEET": "May meet",
+    "CANT_MEET": "Can’t meet right now"
+  },
   "auth": {
     "login": {
       "title": "Log in",
@@ -217,9 +222,20 @@
     "photo": {
       "add": "Add a profile photo",
       "change": "Change photo",
-      "hint": "JPG or PNG, up to 5 MB. Photos are not saved yet; this is a preview.",
-      "notImage": "Choose an image file.",
-      "tooBig": "The photo must be 5 MB or smaller."
+      "hint": "JPG, PNG or WebP, up to 5 MB.",
+      "notImage": "Choose a JPG, PNG or WebP image.",
+      "tooBig": "Each photo must be 5 MB or smaller."
+    },
+    "photos": {
+      "title": "Your photos",
+      "count": "{{count}}/{{max}}",
+      "add": "Add a photo",
+      "photo": "Photo {{n}}",
+      "remove": "Remove photo {{n}}",
+      "needMore": "Add at least {{min}} photos (you have {{count}}). You can add up to {{max}}.",
+      "hint": "Show yourself, your trips or the things you love: {{max}} photos at most, JPG, PNG or WebP, up to 5 MB each.",
+      "tooMany": "You can add up to {{max}} photos.",
+      "uploadFailed": "Your profile was created, but the photos could not be uploaded. Add them here and save."
     },
     "languages": {
       "placeholder": "Type a language",
@@ -377,7 +393,7 @@
       "guests": "Choose between 1 and {{max}} guests.",
       "rulesTooLong": "Keep it under {{max}} characters."
     },
-    "notHosting": "You are not hosting right now, so travelers don’t see home details. Choose “Yes, I can host” or “Maybe” above to add them.",
+    "notHosting": "You are not hosting right now, so travelers don’t see home details. Choose “Yes, I can host” or “Maybe” in the Edit about tab to add them.",
     "setup": {
       "step": "Last step",
       "title": "Tell travelers about your home",

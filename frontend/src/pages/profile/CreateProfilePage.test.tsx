@@ -2,7 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { placeFromPhoton } from '../../services/geocodingService';
-import { fakeToken, jsonResponse, mockFetch, renderApp, testProfile } from '../../test/utils';
+import { fakeToken, formFields, jsonResponse, mockFetch, renderApp, testImage, testProfile } from '../../test/utils';
 import { countWords, EMPTY_FORM, toCreateRequest, validateProfile } from './profileForm';
 
 const ABOUT = 'Kadıköy local who loves ferries, simit and showing travelers around.';
@@ -31,12 +31,24 @@ const PHOTON_REVERSE = {
 
 interface Captured {
   body?: unknown;
+  photos?: Record<string, string[]>;
+  avatar?: Record<string, string[]>;
 }
 
 /** The API (no profile until it is created) and the Photon geocoder. */
-function mockBackend(captured: Captured = {}) {
+function mockBackend(captured: Captured = {}, photosStatus = 200) {
   let created = false;
   return mockFetch((path, init) => {
+    if (path === '/api/v1/profiles/me/photos' && init.method === 'PUT') {
+      captured.photos = formFields(init.body);
+      return photosStatus === 200
+        ? jsonResponse(200, [1, 2, 3].map((n) => ({ id: `p${n}`, url: `/api/v1/photos/p${n}` })))
+        : jsonResponse(photosStatus);
+    }
+    if (path === '/api/v1/profiles/me/avatar' && init.method === 'PUT') {
+      captured.avatar = formFields(init.body);
+      return jsonResponse(200, { id: 'a1', url: '/api/v1/photos/a1' });
+    }
     if (path.startsWith('/api/?')) return jsonResponse(200, PHOTON_SEARCH);
     if (path.startsWith('/reverse?')) return jsonResponse(200, PHOTON_REVERSE);
     if (path === '/api/v1/profiles/me') return created ? jsonResponse(200, testProfile()) : jsonResponse(404);
@@ -60,6 +72,13 @@ async function fillEverything(user: UserEvent) {
   await user.click(screen.getByRole('radio', { name: /Yes, let’s meet/ }));
   await user.type(screen.getByRole('combobox', { name: 'City or district' }), 'kadı');
   await user.click(await screen.findByRole('option', { name: /Kadıköy/ }));
+  await addPhotos(user, 3);
+}
+
+/** Picks photos with the gallery's file picker (the "+" buttons open it). */
+async function addPhotos(user: UserEvent, count: number) {
+  const files = Array.from({ length: count }, (_, index) => testImage(`trip-${index + 1}.jpg`));
+  await user.upload(screen.getByTestId('gallery-input'), files);
 }
 
 describe('Create profile', () => {
@@ -165,6 +184,8 @@ describe('Create profile', () => {
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/profile/home'));
     expect(await screen.findByRole('heading', { name: 'Tell travelers about your home' })).toBeInTheDocument();
+    expect(captured.photos).toEqual({ files: ['trip-1.jpg', 'trip-2.jpg', 'trip-3.jpg'] });
+    expect(captured.avatar).toBeUndefined();
     expect(captured.body).toEqual({
       firstName: 'Deniz',
       lastName: 'Aydın',
@@ -191,6 +212,63 @@ describe('Create profile', () => {
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/dashboard'));
     expect(captured.body).toMatchObject({ hostingStatus: 'CANT_HOST' });
+  });
+
+  it('needs 3 to 6 photos and uploads them with the profile picture after creating the profile', async () => {
+    const captured: Captured = {};
+    const fetchMock = mockBackend(captured);
+    const user = userEvent.setup();
+    const { router } = renderApp('/profile/create', { token: fakeToken('deniz') });
+
+    await screen.findByLabelText('First name');
+    await fillEverything(user);
+    const photos = screen.getByRole('group', { name: 'Your photos' });
+    expect(within(photos).getByText('3/6')).toBeInTheDocument();
+    expect(within(photos).getAllByRole('button', { name: 'Add a photo' })).toHaveLength(3);
+
+    // Removing one leaves too few.
+    await user.click(within(photos).getByRole('button', { name: 'Remove photo 1' }));
+    expect(within(photos).getByText('Add at least 3 photos (you have 2). You can add up to 6.')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Create my profile' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Please fix the highlighted fields.');
+    expect(fetchMock).not.toHaveBeenCalledWith(expect.stringContaining('/profiles/me/create'), expect.anything());
+
+    // No more than 6.
+    await addPhotos(user, 5);
+    expect(within(photos).getByText('6/6')).toBeInTheDocument();
+    expect(within(photos).getByText('You can add up to 6 photos.')).toBeInTheDocument();
+    expect(within(photos).queryByRole('button', { name: 'Add a photo' })).not.toBeInTheDocument();
+
+    await user.upload(screen.getByLabelText('Add a profile photo'), testImage('me.png', 'image/png'));
+    await user.click(screen.getByRole('button', { name: 'Create my profile' }));
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/profile/home'));
+    expect(captured.avatar).toEqual({ file: ['me.png'] });
+    expect(captured.photos).toEqual({ files: ['trip-2.jpg', 'trip-3.jpg', 'trip-1.jpg', 'trip-2.jpg', 'trip-3.jpg', 'trip-4.jpg'] });
+  });
+
+  it('refuses files that are not JPG, PNG or WebP', async () => {
+    mockBackend();
+    const user = userEvent.setup({ applyAccept: false });
+    renderApp('/profile/create', { token: fakeToken('deniz') });
+
+    await user.upload(await screen.findByTestId('gallery-input'), testImage('notes.txt', 'text/plain'));
+    const photos = screen.getByRole('group', { name: 'Your photos' });
+    expect(within(photos).getByText('Choose a JPG, PNG or WebP image.')).toBeInTheDocument();
+    expect(within(photos).getByText('0/6')).toBeInTheDocument();
+  });
+
+  it('opens the edit page when the profile was created but the photos were not', async () => {
+    mockBackend({}, 500);
+    const user = userEvent.setup();
+    const { router } = renderApp('/profile/create', { token: fakeToken('deniz') });
+
+    await screen.findByLabelText('First name');
+    await fillEverything(user);
+    await user.click(screen.getByRole('button', { name: 'Create my profile' }));
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/profile/edit'));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Your profile was created, but the photos could not be uploaded.');
   });
 
   it('moves the area to where the map was clicked and fills in the names', async () => {

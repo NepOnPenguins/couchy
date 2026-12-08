@@ -53,6 +53,11 @@
     "MAY_HOST": "Belki ağırlayabilir",
     "CANT_HOST": "Şu an ağırlamıyor"
   },
+  "meetingStatus": {
+    "CAN_MEET": "Buluşmaya açık",
+    "MAY_MEET": "Belki buluşabilir",
+    "CANT_MEET": "Şu an buluşamıyor"
+  },
   "auth": {
     "login": {
       "title": "Giriş yap",
@@ -217,9 +222,20 @@
     "photo": {
       "add": "Profil fotoğrafı ekle",
       "change": "Fotoğrafı değiştir",
-      "hint": "JPG veya PNG, en fazla 5 MB. Fotoğraflar henüz kaydedilmiyor; bu bir önizleme.",
-      "notImage": "Bir resim dosyası seç.",
-      "tooBig": "Fotoğraf en fazla 5 MB olmalı."
+      "hint": "JPG, PNG ya da WebP, en fazla 5 MB.",
+      "notImage": "JPG, PNG ya da WebP bir resim seç.",
+      "tooBig": "Her fotoğraf en fazla 5 MB olabilir."
+    },
+    "photos": {
+      "title": "Fotoğrafların",
+      "count": "{{count}}/{{max}}",
+      "add": "Fotoğraf ekle",
+      "photo": "Fotoğraf {{n}}",
+      "remove": "{{n}}. fotoğrafı kaldır",
+      "needMore": "En az {{min}} fotoğraf ekle (şu an {{count}}). En fazla {{max}} ekleyebilirsin.",
+      "hint": "Kendini, gezilerini ya da sevdiğin şeyleri göster: en fazla {{max}} fotoğraf; JPG, PNG ya da WebP, her biri en fazla 5 MB.",
+      "tooMany": "En fazla {{max}} fotoğraf ekleyebilirsin.",
+      "uploadFailed": "Profilin oluşturuldu ama fotoğraflar yüklenemedi. Buradan ekleyip kaydet."
     },
     "languages": {
       "placeholder": "Bir dil yaz",
@@ -377,7 +393,7 @@
       "guests": "1 ile {{max}} arasında misafir seç.",
       "rulesTooLong": "{{max}} karakterin altında tut."
     },
-    "notHosting": "Şu an misafir ağırlamıyorsun, bu yüzden gezginler ev bilgilerini görmüyor. Eklemek için yukarıda “Evet, ağırlayabilirim” ya da “Belki” seç.",
+    "notHosting": "Şu an misafir ağırlamıyorsun, bu yüzden gezginler ev bilgilerini görmüyor. Eklemek için “Hakkında” sekmesinde “Evet, ağırlayabilirim” ya da “Belki” seç.",
     "setup": {
       "step": "Son adım",
       "title": "Gezginlere evini anlat",

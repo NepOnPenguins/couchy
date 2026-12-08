@@ -25,6 +25,11 @@ vi.mock('../pages/profile/LocationMap', () => ({
   ),
 }));
 
+// jsdom has no object URLs (used for photo previews).
+let objectUrlCount = 0;
+URL.createObjectURL ??= () => `blob:test/${++objectUrlCount}`;
+URL.revokeObjectURL ??= () => undefined;
+
 beforeEach(async () => {
   // Tests check real data; the sample hosts have their own test.
   vi.stubEnv('VITE_DEMO_HOSTS', 'false');

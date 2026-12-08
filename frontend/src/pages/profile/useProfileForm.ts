@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { geocodingService, type Place } from '../../services/geocodingService';
 import type { MapPoint } from './LocationMap';
@@ -62,36 +62,3 @@ export function useProfileForm(initial: ProfileFormValues, onEdit?: () => void) 
 }
 
 export type ProfileForm = ReturnType<typeof useProfileForm>;
-
-const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
-
-/** A picked photo shown as a preview only (photos are not uploaded yet). */
-export function usePhotoPreview() {
-  const { t } = useTranslation();
-  const [photoUrl, setPhotoUrl] = useState<string | null>(null);
-  const [photoError, setPhotoError] = useState<string | null>(null);
-
-  // Free the preview when it is replaced or the page closes.
-  useEffect(() => {
-    if (!photoUrl) return;
-    return () => URL.revokeObjectURL(photoUrl);
-  }, [photoUrl]);
-
-  function choosePhoto(file: File | undefined) {
-    setPhotoError(null);
-    if (!file) return;
-    if (!file.type.startsWith('image/')) {
-      setPhotoError(t('createProfile.photo.notImage'));
-      return;
-    }
-    if (file.size > MAX_PHOTO_BYTES) {
-      setPhotoError(t('createProfile.photo.tooBig'));
-      return;
-    }
-    setPhotoUrl(URL.createObjectURL(file));
-  }
-
-  return { photoUrl, photoError, choosePhoto };
-}
-
-export type PhotoPreview = ReturnType<typeof usePhotoPreview>;

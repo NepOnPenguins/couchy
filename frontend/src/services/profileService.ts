@@ -1,5 +1,12 @@
 import { ApiError, apiRequest } from '../api/client';
-import type { CreateProfileRequest, HostingStatus, ProfileResponse, UpdateAboutRequest, UpdateHomeRequest } from '../api/types';
+import type {
+  CreateProfileRequest,
+  HostingStatus,
+  PhotoResponse,
+  ProfileResponse,
+  UpdateAboutRequest,
+  UpdateHomeRequest,
+} from '../api/types';
 
 export interface ProfileSearch {
   city?: string;
@@ -27,14 +34,32 @@ export const profileService = {
     return apiRequest<ProfileResponse>('/api/v1/profiles/me/create', { method: 'POST', body: request });
   },
 
-  /** PATCH /api/v1/profiles/edit/about (names, about text, gender, pronouns, languages). */
+  /** PATCH /api/v1/profiles/edit/about (names, about text, gender, pronouns, languages, hosting and meeting). */
   async updateAbout(request: UpdateAboutRequest): Promise<void> {
     await apiRequest<unknown>('/api/v1/profiles/edit/about', { method: 'PATCH', body: request });
   },
 
-  /** PATCH /api/v1/profiles/edit/home (hosting and meeting status, location, home details). */
+  /** PATCH /api/v1/profiles/edit/home (location, home details). */
   async updateHome(request: UpdateHomeRequest): Promise<void> {
     await apiRequest<unknown>('/api/v1/profiles/edit/home', { method: 'PATCH', body: request });
+  },
+
+  /** PUT /api/v1/profiles/me/avatar: sets the profile picture (JPG, PNG or WebP, up to 5 MB). */
+  setAvatar(file: File): Promise<PhotoResponse> {
+    const body = new FormData();
+    body.append('file', file);
+    return apiRequest<PhotoResponse>('/api/v1/profiles/me/avatar', { method: 'PUT', body });
+  },
+
+  /**
+   * PUT /api/v1/profiles/me/photos: the gallery becomes the kept photos (by id, in order) followed
+   * by the new files. The backend refuses a result with fewer than 3 or more than 6 photos.
+   */
+  replacePhotos(keep: string[], files: File[]): Promise<PhotoResponse[]> {
+    const body = new FormData();
+    for (const id of keep) body.append('keep', id);
+    for (const file of files) body.append('files', file);
+    return apiRequest<PhotoResponse[]>('/api/v1/profiles/me/photos', { method: 'PUT', body });
   },
 
   /** GET /api/v1/profiles/{id} (public). */

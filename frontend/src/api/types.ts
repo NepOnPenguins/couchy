@@ -55,6 +55,16 @@ export interface ProfileResponse {
   languages: string | null;
   hostingStatus: HostingStatus;
   meetingStatus: MeetingStatus;
+  /** The profile picture, relative to the API (use photoSrc), or null. */
+  avatarUrl: string | null;
+  /** The gallery photos, in order. */
+  photos: PhotoResponse[];
+}
+
+/** A stored photo; url is relative to the API ("/api/v1/photos/{id}"), use photoSrc to show it. */
+export interface PhotoResponse {
+  id: string;
+  url: string;
 }
 
 export type RequestStatus = 'PENDING' | 'ACCEPTED' | 'REJECTED';
@@ -100,6 +110,8 @@ export interface UpdateAboutRequest {
   gender?: string;
   pronouns?: string;
   languages?: string;
+  hostingStatus?: HostingStatus;
+  meetingStatus?: MeetingStatus;
 }
 
 export type HomeDetailsRequest = Partial<Omit<HomeDetailsResponse, 'sleepingArrangement' | 'houseRules'>> & {
@@ -112,8 +124,6 @@ export type HomeDetailsRequest = Partial<Omit<HomeDetailsResponse, 'sleepingArra
  * picked a new place: the backend shifts every point it gets, so sending the stored one moves it again.
  */
 export interface UpdateHomeRequest {
-  hostingStatus?: HostingStatus;
-  meetingStatus?: MeetingStatus;
   location?: LocationRequest;
   homeDetails?: HomeDetailsRequest;
 }

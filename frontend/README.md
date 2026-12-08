@@ -111,16 +111,21 @@ src/
   the about text (10 to 500 words) shows writing prompts while it is empty. The place search uses [Photon](https://photon.komoot.io)
   (OpenStreetMap data, no API key; `VITE_GEOCODER_URL` points it at another
   Photon server), and clicking the map looks up the area around that point.
+  The About section also has the profile picture and a box of six photo slots:
+  3 to 6 photos are required (JPG, PNG or WebP, up to 5 MB each), and a
+  message shows while there are fewer than 3. Photos are uploaded right after
+  the profile is created; if that fails, the edit page opens to add them again.
   The city and district it finds can be corrected by hand. The exact point is
   sent once; the backend stores only a shifted one. A user without a profile
   who lands on the dashboard is sent here; other pages show a "create your
   profile first" prompt. People who can or may host go on to `/profile/home`
   (guests, where they sleep, amenities, house rules; it can be skipped);
   everyone else goes to the dashboard.
-- **Edit profile.** `/profile/edit` has two tabs: "Edit about" (names, gender,
-  pronouns, about, languages; `PATCH edit/about`) and "Edit home details"
-  (hosting, meeting, place and home; `PATCH edit/home`). `?tab=home` opens the
-  second one. The saved place is never sent back, only a newly picked one,
+- **Edit profile.** `/profile/edit` has two tabs: "Edit about" (profile
+  picture, names, gender, pronouns, about, languages, the 3 to 6 photos, and
+  whether you host and meet up; `PATCH edit/about`, then `PUT me/photos` and
+  `PUT me/avatar` when those changed) and "Edit home details" (place and home;
+  `PATCH edit/home`). `?tab=home` opens the second one. The saved place is never sent back, only a newly picked one,
   because the backend shifts every point it receives.
 
 ## Status
@@ -128,7 +133,8 @@ src/
 Done: start page (green panel, search, host numbers, map with photo pins,
 clustering and sample hosts), Login, Register, About us, TR/EN switch,
 light/dark theme, session handling, the profile gate, **profile creation**, and
-the **dashboard**: profile card, onboarding cards, upcoming requests (accept /
+the **dashboard**: profile card (photo, name, username, place, local time,
+member since, hosting and meeting status), onboarding cards, upcoming requests (accept /
 reject) and upcoming stays, plus the signed-in top bar with Dashboard, Messages
 and Search.
 
@@ -138,9 +144,7 @@ Mock services and placeholders (same interface a real API would have):
   is kept in the browser.
 - **Member since** (`src/services/mock/`): the backend does not return the
   sign-up date yet, so the first time this browser sees the user counts.
-- **Profile photo**: can be picked and previewed while creating a profile, but
-  is not uploaded (no backend yet).
 - **Last online**: the preview card shows "now"; the backend does not track it.
 
-Placeholders for the next parts: editing the profile and home details, a
-member's profile page, search results, Messages and account settings.
+Placeholders for the next parts: a member's profile page (where the 3 to 6
+photos will be shown full size), search results, Messages and account settings.

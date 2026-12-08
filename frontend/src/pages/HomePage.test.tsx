@@ -19,6 +19,8 @@ function profile(overrides: Partial<ProfileResponse> & { profileId: number }): P
     languages: null,
     hostingStatus: 'CAN_HOST',
     meetingStatus: 'MAY_MEET',
+    avatarUrl: null,
+    photos: [],
     ...overrides,
   };
 }

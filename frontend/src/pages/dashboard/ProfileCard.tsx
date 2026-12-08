@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { photoSrc } from '../../api/photos';
 import { Link } from 'react-router';
 import type { ProfileResponse } from '../../api/types';
 import { Avatar } from '../../components/Avatar';
@@ -54,15 +55,21 @@ export function ProfileCard({ profile, username, memberSince }: ProfileCardProps
 
   return (
     <aside className="profile-card" aria-labelledby="profile-card-name">
-      <Avatar name={name} size="lg" className="profile-card__avatar" />
+      <Avatar name={name} photoUrl={photoSrc(profile.avatarUrl)} size="lg" className="profile-card__avatar" />
       <h2 id="profile-card-name" className="profile-card__name">
         {name}
       </h2>
       <p className="profile-card__handle">@{profile.username ?? username}</p>
-      <span className={`profile-card__status profile-card__status--${profile.hostingStatus.toLowerCase()}`}>
-        <span aria-hidden="true" className="profile-card__status-dot" />
-        {t(`hostingStatus.${profile.hostingStatus}`)}
-      </span>
+      <ul className="profile-card__statuses">
+        <li className={`profile-card__status profile-card__status--${profile.hostingStatus.toLowerCase()}`}>
+          <span aria-hidden="true" className="profile-card__status-dot" />
+          {t(`hostingStatus.${profile.hostingStatus}`)}
+        </li>
+        <li className={`profile-card__status profile-card__status--${profile.meetingStatus.toLowerCase()}`}>
+          <span aria-hidden="true" className="profile-card__status-dot" />
+          {t(`meetingStatus.${profile.meetingStatus}`)}
+        </li>
+      </ul>
 
       <ul className="profile-card__facts">
         <Fact name="place">{place || t('dashboard.profile.noLocation')}</Fact>
