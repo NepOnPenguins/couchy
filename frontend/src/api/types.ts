@@ -71,6 +71,14 @@ export interface StayRequestResponse {
   createdAt: string;
 }
 
+export interface LocationRequest {
+  country: string;
+  city: string;
+  district: string | null;
+  latitude: number;
+  longitude: number;
+}
+
 /** POST /api/v1/profiles/me/create. Gender and pronouns may be null ("prefer not to say"). */
 export interface CreateProfileRequest {
   firstName: string;
@@ -81,5 +89,31 @@ export interface CreateProfileRequest {
   languages: string;
   hostingStatus: HostingStatus;
   meetingStatus: MeetingStatus;
-  location: { country: string; city: string; district: string | null; latitude: number; longitude: number };
+  location: LocationRequest;
+}
+
+/** PATCH /api/v1/profiles/edit/about. Only the fields sent change; "" clears gender and pronouns. */
+export interface UpdateAboutRequest {
+  firstName?: string;
+  lastName?: string;
+  about?: string;
+  gender?: string;
+  pronouns?: string;
+  languages?: string;
+}
+
+export type HomeDetailsRequest = Partial<Omit<HomeDetailsResponse, 'sleepingArrangement' | 'houseRules'>> & {
+  sleepingArrangement?: string;
+  houseRules?: string;
+};
+
+/**
+ * PATCH /api/v1/profiles/edit/home. Only the fields sent change. Send a location only when the user
+ * picked a new place: the backend shifts every point it gets, so sending the stored one moves it again.
+ */
+export interface UpdateHomeRequest {
+  hostingStatus?: HostingStatus;
+  meetingStatus?: MeetingStatus;
+  location?: LocationRequest;
+  homeDetails?: HomeDetailsRequest;
 }

@@ -1,5 +1,5 @@
 import { ApiError, apiRequest } from '../api/client';
-import type { CreateProfileRequest, HostingStatus, ProfileResponse } from '../api/types';
+import type { CreateProfileRequest, HostingStatus, ProfileResponse, UpdateAboutRequest, UpdateHomeRequest } from '../api/types';
 
 export interface ProfileSearch {
   city?: string;
@@ -25,6 +25,16 @@ export const profileService = {
   /** POST /api/v1/profiles/me/create. 400 with a message when a rule fails, 409 if a profile exists. */
   create(request: CreateProfileRequest): Promise<ProfileResponse> {
     return apiRequest<ProfileResponse>('/api/v1/profiles/me/create', { method: 'POST', body: request });
+  },
+
+  /** PATCH /api/v1/profiles/edit/about (names, about text, gender, pronouns, languages). */
+  async updateAbout(request: UpdateAboutRequest): Promise<void> {
+    await apiRequest<unknown>('/api/v1/profiles/edit/about', { method: 'PATCH', body: request });
+  },
+
+  /** PATCH /api/v1/profiles/edit/home (hosting and meeting status, location, home details). */
+  async updateHome(request: UpdateHomeRequest): Promise<void> {
+    await apiRequest<unknown>('/api/v1/profiles/edit/home', { method: 'PATCH', body: request });
   },
 
   /** GET /api/v1/profiles/{id} (public). */

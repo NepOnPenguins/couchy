@@ -2,6 +2,10 @@ namespace Couchy.Api.Entities;
 
 public class HomeDetails
 {
+    public const int MaxGuestsLimit = 20;
+    public const int SleepingArrangementMaxLength = 50;
+    public const int HouseRulesMaxLength = 1000;
+
     public int? MaxGuests { get; set; }
 
     public bool? HasWifi { get; set; }

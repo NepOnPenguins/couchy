@@ -8,7 +8,8 @@ export function OnboardingCards({ profile }: { profile: ProfileResponse }) {
   const { t } = useTranslation();
   const progress = profileProgress(profile);
   const showProfile = progress.percent < 100;
-  const showHome = needsHomeDetails(profile);
+  // Only people who host need to describe their home.
+  const showHome = profile.hostingStatus !== 'CANT_HOST' && needsHomeDetails(profile);
 
   if (!showProfile && !showHome) return null;
 
@@ -59,7 +60,7 @@ export function OnboardingCards({ profile }: { profile: ProfileResponse }) {
           <div className="onboarding__body">
             <h2 id="onboarding-home">{t('dashboard.onboarding.home.title')}</h2>
             <p>{t('dashboard.onboarding.home.text')}</p>
-            <Link to="/profile/edit?section=home" className="btn btn--warm">
+            <Link to="/profile/edit?tab=home" className="btn btn--warm">
               {t('dashboard.onboarding.home.action')}
             </Link>
           </div>

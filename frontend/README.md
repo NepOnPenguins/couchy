@@ -114,7 +114,14 @@ src/
   The city and district it finds can be corrected by hand. The exact point is
   sent once; the backend stores only a shifted one. A user without a profile
   who lands on the dashboard is sent here; other pages show a "create your
-  profile first" prompt.
+  profile first" prompt. People who can or may host go on to `/profile/home`
+  (guests, where they sleep, amenities, house rules; it can be skipped);
+  everyone else goes to the dashboard.
+- **Edit profile.** `/profile/edit` has two tabs: "Edit about" (names, gender,
+  pronouns, about, languages; `PATCH edit/about`) and "Edit home details"
+  (hosting, meeting, place and home; `PATCH edit/home`). `?tab=home` opens the
+  second one. The saved place is never sent back, only a newly picked one,
+  because the backend shifts every point it receives.
 
 ## Status
 

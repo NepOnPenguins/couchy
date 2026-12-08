@@ -127,7 +127,12 @@ public class ProfileService
             var home = profile.HomeDetails;
             var homeReq = request.HomeDetails;
 
-            if (homeReq.MaxGuests != null) home.MaxGuests = homeReq.MaxGuests;
+            if (homeReq.MaxGuests is { } maxGuests)
+            {
+                if (maxGuests < 1 || maxGuests > HomeDetails.MaxGuestsLimit)
+                    throw ApiException.BadRequest($"Max guests must be between 1 and {HomeDetails.MaxGuestsLimit}");
+                home.MaxGuests = maxGuests;
+            }
             if (homeReq.HasWifi != null) home.HasWifi = homeReq.HasWifi;
             if (homeReq.HasKitchen != null) home.HasKitchen = homeReq.HasKitchen;
             if (homeReq.HasWashingMachine != null) home.HasWashingMachine = homeReq.HasWashingMachine;
@@ -137,10 +142,19 @@ public class ProfileService
             if (homeReq.PetsAllowed != null) home.PetsAllowed = homeReq.PetsAllowed;
             if (homeReq.SmokingAllowed != null) home.SmokingAllowed = homeReq.SmokingAllowed;
 
-            if (!string.IsNullOrWhiteSpace(homeReq.SleepingArrangement))
-                home.SleepingArrangement = homeReq.SleepingArrangement;
-            if (!string.IsNullOrWhiteSpace(homeReq.HouseRules))
-                home.HouseRules = homeReq.HouseRules;
+            // Sending an empty string clears these two.
+            if (homeReq.SleepingArrangement != null)
+            {
+                if (homeReq.SleepingArrangement.Trim().Length > HomeDetails.SleepingArrangementMaxLength)
+                    throw ApiException.BadRequest($"Sleeping arrangement must be at most {HomeDetails.SleepingArrangementMaxLength} characters");
+                home.SleepingArrangement = NullIfBlank(homeReq.SleepingArrangement);
+            }
+            if (homeReq.HouseRules != null)
+            {
+                if (homeReq.HouseRules.Trim().Length > HomeDetails.HouseRulesMaxLength)
+                    throw ApiException.BadRequest($"House rules must be at most {HomeDetails.HouseRulesMaxLength} characters");
+                home.HouseRules = NullIfBlank(homeReq.HouseRules);
+            }
         }
 
         if (request.HostingStatus != null) profile.HostingStatus = request.HostingStatus.Value;

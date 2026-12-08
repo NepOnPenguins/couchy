@@ -222,9 +222,9 @@
       "tooBig": "The photo must be 5 MB or smaller."
     },
     "languages": {
-      "placeholder": "Type a language or dialect",
+      "placeholder": "Type a language",
       "addMore": "Add another…",
-      "hint": "Any language or dialect, e.g. Kurdish (Gorani). Press Enter or type a comma after each one.",
+      "hint": "Type the languages you speak and press Enter after each one.",
       "remove": "Remove {{language}}",
       "addOwn": "Add “{{language}}”",
       "ownDetail": "Just as you wrote it",
@@ -295,7 +295,7 @@
       "about": "About",
       "noAbout": "Your About text shows here."
     },
-    "homeLater": "Your home details (beds, house rules, wifi…) come later, from your dashboard.",
+    "homeLater": "If you can host, you describe your home (beds, house rules, wifi…) in the next step.",
     "submit": "Create my profile",
     "submitting": "Creating…",
     "errors": {
@@ -307,6 +307,83 @@
       "place": "Search for your city or district and pick it from the list.",
       "checkFields": "Please fix the highlighted fields.",
       "rejected": "The profile was not saved: {{message}}"
+    }
+  },
+  "editProfile": {
+    "title": "Edit profile",
+    "subtitle": "Your changes show on your profile as soon as you save them.",
+    "tabsLabel": "Profile sections",
+    "tabs": {
+      "about": "Edit about",
+      "home": "Edit home details"
+    },
+    "saveAbout": "Save about",
+    "saveHome": "Save home details",
+    "saving": "Saving…",
+    "saved": "Saved. Your profile is up to date.",
+    "rejected": "Not saved: {{message}}",
+    "back": "Back to dashboard",
+    "currentPlace": "Now"
+  },
+  "homeDetails": {
+    "title": "Your home",
+    "text": "Tell travelers what to expect. You can change this any time.",
+    "maxGuests": "How many guests can stay?",
+    "fewer": "One guest fewer",
+    "more": "One guest more",
+    "sleeping": {
+      "legend": "Where will guests sleep?",
+      "options": {
+        "PRIVATE_ROOM": {
+          "title": "Private room",
+          "text": "A room of their own."
+        },
+        "SHARED_ROOM": {
+          "title": "Shared room",
+          "text": "A room shared with you or others."
+        },
+        "COUCH": {
+          "title": "Couch",
+          "text": "A sofa or a sofa bed."
+        },
+        "AIR_MATTRESS": {
+          "title": "Air mattress",
+          "text": "An inflatable bed."
+        },
+        "FLOOR": {
+          "title": "Floor space",
+          "text": "Bring a sleeping bag or a mat."
+        }
+      }
+    },
+    "amenities": {
+      "legend": "What does your place have?",
+      "hasWifi": "Wi-Fi",
+      "hasKitchen": "Kitchen",
+      "hasWashingMachine": "Washing machine",
+      "hasHeating": "Heating",
+      "hasAirConditioning": "Air conditioning",
+      "hasBathroom": "Bathroom for guests"
+    },
+    "rules": {
+      "legend": "House rules",
+      "petsAllowed": "Pets are welcome",
+      "smokingAllowed": "Smoking is allowed",
+      "houseRules": "Anything else guests should know?",
+      "placeholder": "Quiet after 11 pm, shoes off at the door, the cat sleeps on the couch…",
+      "hint": "Optional."
+    },
+    "errors": {
+      "guests": "Choose between 1 and {{max}} guests.",
+      "rulesTooLong": "Keep it under {{max}} characters."
+    },
+    "notHosting": "You are not hosting right now, so travelers don’t see home details. Choose “Yes, I can host” or “Maybe” above to add them.",
+    "setup": {
+      "step": "Last step",
+      "title": "Tell travelers about your home",
+      "subtitle": "You said you can host. A few details help travelers decide. You can skip this and add it later.",
+      "save": "Save and finish",
+      "skip": "Skip for now"
     }
   }
 }

@@ -2567,3 +2567,201 @@ a:hover {
     width: 100%;
   }
 }
+
+/* ===== Edit profile and home details ===== */
+
+/* The two tabs of the edit page */
+.tabs {
+  display: flex;
+  gap: 6px;
+  margin: 0 0 20px;
+  padding: 5px;
+  width: fit-content;
+  max-width: 100%;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-muted);
+}
+
+.tabs__tab {
+  padding: 10px 20px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-muted);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.tabs__tab:hover {
+  color: var(--color-text);
+}
+
+.tabs__tab--active {
+  background: var(--color-surface);
+  color: var(--color-primary);
+  box-shadow: var(--shadow-card);
+}
+
+.tabs__tab:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+[role='tabpanel'][hidden] {
+  display: none;
+}
+
+/* Guests: minus, number, plus */
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.stepper__button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 2px solid var(--color-border);
+  border-radius: 50%;
+  background: var(--color-input-bg);
+  color: var(--color-primary);
+  font: inherit;
+  font-size: 1.3rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.stepper__button:hover:not(:disabled) {
+  border-color: var(--color-primary);
+}
+
+.stepper__button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.stepper__input {
+  width: 76px;
+  text-align: center;
+  font-weight: 800;
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+.stepper__input::-webkit-inner-spin-button,
+.stepper__input::-webkit-outer-spin-button {
+  margin: 0;
+  -webkit-appearance: none;
+}
+
+/* Amenities and rules: checkboxes drawn as chips */
+.check-group {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.check-group__options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.check-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px 9px 12px;
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.check-chip::before {
+  content: '';
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--color-border);
+  border-radius: 6px;
+  font-size: 0.75rem;
+  line-height: 1;
+}
+
+.check-chip--on {
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
+  color: var(--color-primary-strong);
+}
+
+:root[data-theme='dark'] .check-chip--on {
+  color: var(--color-text);
+}
+
+.check-chip--on::before {
+  content: '✓';
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-primary-contrast, #fff);
+}
+
+.check-chip:has(.check-chip__input:focus-visible) {
+  box-shadow: var(--focus-ring);
+}
+
+.check-chip__input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* The home step after creating a profile: one column */
+.home-setup {
+  max-width: 860px;
+}
+
+.home-setup__step {
+  margin: 0 0 6px;
+  color: var(--color-accent-text);
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.choice-group__options:has(> :nth-child(5)) {
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+}
+
+@media (max-width: 640px) {
+  .tabs {
+    width: 100%;
+  }
+
+  .tabs__tab {
+    flex: 1;
+    padding: 10px 12px;
+  }
+}
+
+.edit-profile__save {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px 16px;
+}
+
+.edit-profile__saved {
+  margin: 0;
+  color: var(--color-success);
+  font-weight: 800;
+}

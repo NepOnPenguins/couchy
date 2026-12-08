@@ -222,9 +222,9 @@
       "tooBig": "Fotoğraf en fazla 5 MB olmalı."
     },
     "languages": {
-      "placeholder": "Bir dil ya da lehçe yaz",
+      "placeholder": "Bir dil yaz",
       "addMore": "Başka bir dil ekle…",
-      "hint": "Her dil ya da lehçe olur, ör. Kürtçe (Gorani). Her birinden sonra Enter’a bas ya da virgül koy.",
+      "hint": "Konuştuğun dilleri yaz, her birinden sonra Enter’a bas.",
       "remove": "{{language}} dilini kaldır",
       "addOwn": "“{{language}}” ekle",
       "ownDetail": "Tam yazdığın gibi",
@@ -295,7 +295,7 @@
       "about": "Hakkında",
       "noAbout": "Hakkında yazın burada görünecek."
     },
-    "homeLater": "Ev bilgilerini (yatak, ev kuralları, wifi…) daha sonra panelinden ekleyebilirsin.",
+    "homeLater": "Misafir ağırlayabiliyorsan, bir sonraki adımda evini (yatak, ev kuralları, wifi…) anlatacaksın.",
     "submit": "Profilimi oluştur",
     "submitting": "Oluşturuluyor…",
     "errors": {
@@ -307,6 +307,83 @@
       "place": "Şehrini veya semtini ara ve listeden seç.",
       "checkFields": "Lütfen işaretli alanları düzelt.",
       "rejected": "Profil kaydedilmedi: {{message}}"
+    }
+  },
+  "editProfile": {
+    "title": "Profili düzenle",
+    "subtitle": "Kaydettiğin anda değişiklikler profilinde görünür.",
+    "tabsLabel": "Profil bölümleri",
+    "tabs": {
+      "about": "Hakkında",
+      "home": "Ev bilgileri"
+    },
+    "saveAbout": "Hakkında kısmını kaydet",
+    "saveHome": "Ev bilgilerini kaydet",
+    "saving": "Kaydediliyor…",
+    "saved": "Kaydedildi. Profilin güncel.",
+    "rejected": "Kaydedilmedi: {{message}}",
+    "back": "Panele dön",
+    "currentPlace": "Şu an"
+  },
+  "homeDetails": {
+    "title": "Evin",
+    "text": "Gezginlere neyle karşılaşacaklarını anlat. Bunu istediğin zaman değiştirebilirsin.",
+    "maxGuests": "Kaç misafir kalabilir?",
+    "fewer": "Bir misafir eksilt",
+    "more": "Bir misafir ekle",
+    "sleeping": {
+      "legend": "Misafirler nerede uyuyacak?",
+      "options": {
+        "PRIVATE_ROOM": {
+          "title": "Ayrı oda",
+          "text": "Kendilerine ait bir oda."
+        },
+        "SHARED_ROOM": {
+          "title": "Ortak oda",
+          "text": "Seninle ya da başkalarıyla paylaşılan bir oda."
+        },
+        "COUCH": {
+          "title": "Kanepe",
+          "text": "Bir kanepe ya da çekyat."
+        },
+        "AIR_MATTRESS": {
+          "title": "Şişme yatak",
+          "text": "Şişirilebilen bir yatak."
+        },
+        "FLOOR": {
+          "title": "Yerde",
+          "text": "Uyku tulumu ya da mat getirsinler."
+        }
+      }
+    },
+    "amenities": {
+      "legend": "Evinde neler var?",
+      "hasWifi": "Wi-Fi",
+      "hasKitchen": "Mutfak",
+      "hasWashingMachine": "Çamaşır makinesi",
+      "hasHeating": "Isıtma",
+      "hasAirConditioning": "Klima",
+      "hasBathroom": "Misafir için banyo"
+    },
+    "rules": {
+      "legend": "Ev kuralları",
+      "petsAllowed": "Evcil hayvan olabilir",
+      "smokingAllowed": "Sigara içilebilir",
+      "houseRules": "Misafirlerin bilmesi gereken başka bir şey var mı?",
+      "placeholder": "Saat 23’ten sonra sessizlik, kapıda ayakkabılar çıkarılır, kedi kanepede uyur…",
+      "hint": "İsteğe bağlı."
+    },
+    "errors": {
+      "guests": "1 ile {{max}} arasında misafir seç.",
+      "rulesTooLong": "{{max}} karakterin altında tut."
+    },
+    "notHosting": "Şu an misafir ağırlamıyorsun, bu yüzden gezginler ev bilgilerini görmüyor. Eklemek için yukarıda “Evet, ağırlayabilirim” ya da “Belki” seç.",
+    "setup": {
+      "step": "Son adım",
+      "title": "Gezginlere evini anlat",
+      "subtitle": "Misafir ağırlayabileceğini söyledin. Birkaç bilgi gezginlerin karar vermesine yardım eder. Bu adımı atlayıp sonra da ekleyebilirsin.",
+      "save": "Kaydet ve bitir",
+      "skip": "Şimdilik atla"
     }
   }
 }

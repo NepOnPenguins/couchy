@@ -127,7 +127,7 @@ describe('Create profile', () => {
     await user.type(screen.getByLabelText('Languages you speak'), 'zaz{ArrowDown}{Enter}');
 
     await user.click(screen.getByRole('button', { name: 'Create my profile' }));
-    await waitFor(() => expect(router.state.location.pathname).toBe('/dashboard'));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/profile/home'));
     expect(captured.body).toMatchObject({ pronouns: 'xe/xem', languages: 'Turkish, English, Kurdish (Gorani), Zaza' });
   });
 
@@ -147,7 +147,7 @@ describe('Create profile', () => {
     expect(fetchMock).not.toHaveBeenCalledWith(expect.stringContaining('/profiles/me/create'), expect.anything());
   });
 
-  it('creates the profile and opens the dashboard', async () => {
+  it('creates the profile and asks a host about their home next', async () => {
     const captured: Captured = {};
     mockBackend(captured);
     const user = userEvent.setup();
@@ -163,7 +163,8 @@ describe('Create profile', () => {
 
     await user.click(screen.getByRole('button', { name: 'Create my profile' }));
 
-    await waitFor(() => expect(router.state.location.pathname).toBe('/dashboard'));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/profile/home'));
+    expect(await screen.findByRole('heading', { name: 'Tell travelers about your home' })).toBeInTheDocument();
     expect(captured.body).toEqual({
       firstName: 'Deniz',
       lastName: 'Aydın',
@@ -175,6 +176,21 @@ describe('Create profile', () => {
       meetingStatus: 'CAN_MEET',
       location: { country: 'Turkey', city: 'İstanbul', district: 'Kadıköy', latitude: 40.991, longitude: 29.025 },
     });
+  });
+
+  it('goes straight to the dashboard when the user cannot host', async () => {
+    const captured: Captured = {};
+    mockBackend(captured);
+    const user = userEvent.setup();
+    const { router } = renderApp('/profile/create', { token: fakeToken('deniz') });
+
+    await screen.findByLabelText('First name');
+    await fillEverything(user);
+    await user.click(screen.getByRole('radio', { name: /Not right now/ }));
+    await user.click(screen.getByRole('button', { name: 'Create my profile' }));
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/dashboard'));
+    expect(captured.body).toMatchObject({ hostingStatus: 'CANT_HOST' });
   });
 
   it('moves the area to where the map was clicked and fills in the names', async () => {

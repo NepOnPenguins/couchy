@@ -23,11 +23,6 @@ export function MessagesPage() {
   return <ComingSoon title={t('nav.messages')} />;
 }
 
-export function EditProfilePage() {
-  const { t } = useTranslation();
-  return <ComingSoon title={t('dashboard.profile.edit')} />;
-}
-
 export function UserProfilePage() {
   const { t } = useTranslation();
   return <ComingSoon title={t('userProfile.title')} />;

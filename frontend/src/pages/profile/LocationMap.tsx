@@ -16,7 +16,13 @@ export interface MapPoint {
 function FollowPoint({ point }: { point: MapPoint | null }) {
   const map = useMap();
   useEffect(() => {
-    if (point) map.flyTo([point.latitude, point.longitude], Math.max(map.getZoom(), 12), { duration: 0.6 });
+    if (!point) return;
+    const center: [number, number] = [point.latitude, point.longitude];
+    const zoom = Math.max(map.getZoom(), 12);
+    // A map that is not on screen (zero size) cannot animate: Leaflet would compute NaN.
+    const size = map.getSize();
+    if (size.x === 0 || size.y === 0) map.setView(center, zoom, { animate: false });
+    else map.flyTo(center, zoom, { duration: 0.6 });
   }, [map, point]);
   return null;
 }

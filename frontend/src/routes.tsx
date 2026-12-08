@@ -6,8 +6,9 @@ import HomePage from './pages/HomePage';
 import LoginPage from './pages/LoginPage';
 import DashboardPage from './pages/dashboard/DashboardPage';
 import CreateProfilePage from './pages/profile/CreateProfilePage';
+import EditProfilePage from './pages/profile/EditProfilePage';
+import HomeSetupPage from './pages/profile/HomeSetupPage';
 import {
-  EditProfilePage,
   MessagesPage,
   NotFoundPage,
   SearchPage,
@@ -44,6 +45,7 @@ export const routes: RouteObject[] = [
               { path: 'dashboard', element: <DashboardPage /> },
               { path: 'messages', element: <MessagesPage /> },
               { path: 'profile/edit', element: <EditProfilePage /> },
+              { path: 'profile/home', element: <HomeSetupPage /> },
               { path: 'profiles/:profileId', element: <UserProfilePage /> },
             ],
           },

@@ -116,7 +116,9 @@ All endpoints are under `/api/v1`. "Auth" means the request needs an
 `gender`, `pronouns` and `location.district` are optional. Leaving gender and
 pronouns empty means "prefer not to say", and sending `""` to `edit/about`
 clears them. Home details (guests, wifi, house rules...) are added later with
-`PATCH /api/v1/profiles/edit/home`.
+`PATCH /api/v1/profiles/edit/home`. Only the fields that are sent change;
+`maxGuests` must be 1 to 20, `sleepingArrangement` at most 50 characters and
+`houseRules` at most 1000, and sending `""` for either text clears it.
 
 ### Location privacy
 

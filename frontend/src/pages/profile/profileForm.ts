@@ -1,4 +1,11 @@
-import type { CreateProfileRequest, HostingStatus, MeetingStatus } from '../../api/types';
+import type {
+  CreateProfileRequest,
+  HostingStatus,
+  LocationRequest,
+  MeetingStatus,
+  ProfileResponse,
+  UpdateAboutRequest,
+} from '../../api/types';
 import type { Place } from '../../services/geocodingService';
 
 // Same limits as the backend (Entities/Profile.cs).
@@ -14,6 +21,12 @@ export const PREFER_NOT_TO_SAY = 'prefer-not';
 /** "Write my own": the pronouns typed in the extra field are sent instead (e.g. xe/xem). */
 export const CUSTOM_PRONOUNS = 'custom';
 export const MAX_PRONOUNS_LENGTH = 30;
+
+/**
+ * The place the profile already has (in the edit form). It is never sent back: the backend shifts
+ * every point it gets, so only a newly picked place is sent.
+ */
+export const SAVED_PLACE_ID = 'saved';
 
 export const HOSTING_CHOICES: HostingStatus[] = ['CAN_HOST', 'MAY_HOST', 'CANT_HOST'];
 export const MEETING_CHOICES: MeetingStatus[] = ['CAN_MEET', 'MAY_MEET', 'CANT_MEET'];
@@ -93,11 +106,20 @@ export function validateProfile(v: ProfileFormValues): FormErrors {
   return errors;
 }
 
+const ABOUT_FIELDS: FormField[] = ['firstName', 'lastName', 'gender', 'pronouns', 'customPronouns', 'about', 'languages'];
+const HOME_FIELDS: FormField[] = ['hostingStatus', 'meetingStatus', 'place', 'city'];
+
+/** Only the problems of the given fields (the edit page saves its two tabs separately). */
+export function pickErrors(errors: FormErrors, part: 'about' | 'home'): FormErrors {
+  const fields = part === 'about' ? ABOUT_FIELDS : HOME_FIELDS;
+  return Object.fromEntries(Object.entries(errors).filter(([field]) => fields.includes(field as FormField))) as FormErrors;
+}
+
 /** Which of the three sections are complete, for the progress bar. */
 export function sectionsDone(v: ProfileFormValues): { about: boolean; hosting: boolean; location: boolean } {
   const errors = validateProfile(v);
   return {
-    about: !['firstName', 'lastName', 'gender', 'pronouns', 'customPronouns', 'about', 'languages'].some((f) => f in errors),
+    about: !ABOUT_FIELDS.some((f) => f in errors),
     hosting: !errors.hostingStatus && !errors.meetingStatus,
     location: !errors.place && !errors.city,
   };
@@ -109,26 +131,79 @@ export function chosenPronouns(v: Pick<ProfileFormValues, 'pronouns' | 'customPr
   return v.pronouns === PREFER_NOT_TO_SAY ? '' : v.pronouns;
 }
 
+const chosenGender = (v: ProfileFormValues) => (v.gender === PREFER_NOT_TO_SAY ? '' : v.gender);
+
+/** The place as the backend wants it. Call only when a place is chosen. */
+export function toLocationRequest(v: ProfileFormValues): LocationRequest {
+  const place = v.place!;
+  return {
+    country: place.country,
+    city: v.city.trim(),
+    district: v.district.trim() || null,
+    latitude: place.latitude,
+    longitude: place.longitude,
+  };
+}
+
 /** The body for POST /api/v1/profiles/me/create. Call only after validateProfile found nothing. */
 export function toCreateRequest(v: ProfileFormValues): CreateProfileRequest {
-  const place = v.place!;
-  const optional = (value: string) => (value && value !== PREFER_NOT_TO_SAY ? value : null);
   return {
     firstName: v.firstName.trim(),
     lastName: v.lastName.trim(),
     about: v.about.trim(),
-    gender: optional(v.gender),
+    gender: chosenGender(v) || null,
     pronouns: chosenPronouns(v) || null,
     languages: v.languages.join(', '),
     hostingStatus: v.hostingStatus as HostingStatus,
     meetingStatus: v.meetingStatus as MeetingStatus,
-    location: {
-      country: place.country,
-      city: v.city.trim(),
-      district: v.district.trim() || null,
-      latitude: place.latitude,
-      longitude: place.longitude,
-    },
+    location: toLocationRequest(v),
+  };
+}
+
+/** The body for PATCH /api/v1/profiles/edit/about. Empty gender and pronouns ("" ) clear them. */
+export function toAboutUpdate(v: ProfileFormValues): UpdateAboutRequest {
+  return {
+    firstName: v.firstName.trim(),
+    lastName: v.lastName.trim(),
+    about: v.about.trim(),
+    gender: chosenGender(v),
+    pronouns: chosenPronouns(v),
+    languages: v.languages.join(', '),
+  };
+}
+
+/** A saved profile as form values (for the edit page). */
+export function profileToFormValues(profile: ProfileResponse): ProfileFormValues {
+  const gender = profile.gender?.trim() ?? '';
+  const pronouns = profile.pronouns?.trim() ?? '';
+  const location = profile.location;
+  const place: Place | null =
+    location?.country && location.latitude != null && location.longitude != null
+      ? {
+          id: SAVED_PLACE_ID,
+          name: location.district || location.city || '',
+          detail: [location.city, location.country].filter(Boolean).join(', '),
+          city: location.city ?? '',
+          district: location.district,
+          country: location.country,
+          latitude: location.latitude,
+          longitude: location.longitude,
+        }
+      : null;
+  return {
+    firstName: profile.firstName ?? '',
+    lastName: profile.lastName ?? '',
+    // Nothing saved means "prefer not to say"; a gender that is not in the list shows as "Other".
+    gender: !gender ? PREFER_NOT_TO_SAY : (GENDERS as readonly string[]).includes(gender) ? gender : 'Other',
+    pronouns: !pronouns ? PREFER_NOT_TO_SAY : (PRONOUNS as readonly string[]).includes(pronouns) ? pronouns : CUSTOM_PRONOUNS,
+    customPronouns: pronouns && !(PRONOUNS as readonly string[]).includes(pronouns) ? pronouns : '',
+    about: profile.about ?? '',
+    languages: splitLanguages(profile.languages),
+    hostingStatus: profile.hostingStatus,
+    meetingStatus: profile.meetingStatus,
+    place,
+    city: location?.city ?? '',
+    district: location?.district ?? '',
   };
 }
 
