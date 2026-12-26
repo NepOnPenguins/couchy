@@ -85,7 +85,6 @@ public class CouchyDbContext : DbContext
             });
         });
 
-        // Keep in step with SchemaUpdates, which adds this table to databases created before it existed.
         modelBuilder.Entity<ProfilePhoto>(e =>
         {
             e.ToTable("profile_photos");

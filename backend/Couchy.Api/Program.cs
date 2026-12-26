@@ -81,14 +81,10 @@ builder.Services.AddSwaggerGen(options =>
 
 var app = builder.Build();
 
-// Creates the tables if the database is empty. EnsureCreated leaves an existing database
-// untouched, so SchemaUpdates then adds what was introduced after it was created.
+// Creates or updates the tables.
 using (var scope = app.Services.CreateScope())
 {
-    var db = scope.ServiceProvider.GetRequiredService<CouchyDbContext>();
-    db.Database.EnsureCreated();
-    SchemaUpdates.Apply(db);
-    PhotoCleanup.Apply(db, app.Logger);
+    DatabaseSetup.Apply(scope.ServiceProvider.GetRequiredService<CouchyDbContext>(), app.Logger);
 }
 
 if (app.Environment.IsDevelopment())

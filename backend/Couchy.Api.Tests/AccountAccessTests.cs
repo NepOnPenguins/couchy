@@ -1,6 +1,8 @@
+using System.IdentityModel.Tokens.Jwt;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
+using System.Text;
 using System.Text.Json;
 using Couchy.Api.Data;
 using Couchy.Api.Entities;
@@ -35,7 +37,7 @@ public class AccountAccessTests
         var (victimId, victim) = await api.SignUpAsync("victim");
         var (_, attacker) = await api.SignUpAsync("attacker");
 
-        var update = await attacker.PutAsync($"/api/v1/users/{victimId}?password=hacked123", null);
+        var update = await attacker.PutAsJsonAsync($"/api/v1/users/{victimId}", new { password = "hacked123" });
         var delete = await attacker.DeleteAsync($"/api/v1/users/{victimId}");
 
         Assert.Equal(HttpStatusCode.Forbidden, update.StatusCode);
@@ -49,7 +51,7 @@ public class AccountAccessTests
         await using var api = await TestApi.StartAsync();
         var (id, member) = await api.SignUpAsync("member");
 
-        Assert.Equal(HttpStatusCode.NoContent, (await member.PutAsync($"/api/v1/users/{id}?email=new@example.com", null)).StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, (await member.PutAsJsonAsync($"/api/v1/users/{id}", new { email = "new@example.com" })).StatusCode);
         Assert.Equal("new@example.com", await api.WithDbAsync(db => db.Users.Select(u => u.Email).SingleAsync()));
         Assert.Equal(HttpStatusCode.NoContent, (await member.DeleteAsync($"/api/v1/users/{id}")).StatusCode);
     }
@@ -62,7 +64,7 @@ public class AccountAccessTests
         var (_, admin) = await api.SignUpAsync("admin", admin: true);
 
         Assert.Equal(HttpStatusCode.OK, (await admin.GetAsync("/api/v1/users")).StatusCode);
-        Assert.Equal(HttpStatusCode.NoContent, (await admin.PutAsync($"/api/v1/users/{memberId}?email=new@example.com", null)).StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, (await admin.PutAsJsonAsync($"/api/v1/users/{memberId}", new { email = "new@example.com" })).StatusCode);
         Assert.Equal(HttpStatusCode.NoContent, (await admin.DeleteAsync($"/api/v1/users/{memberId}")).StatusCode);
     }
 
@@ -107,11 +109,84 @@ public class AccountAccessTests
     {
         await using var api = await TestApi.StartAsync();
         var (id, first) = await api.SignUpAsync("popular");
-        await first.PutAsync($"/api/v1/users/{id}?username=renamed&email=renamed@example.com", null);
+        await first.PutAsJsonAsync($"/api/v1/users/{id}", new { username = "renamed", email = "renamed@example.com" });
         var (nextId, _) = await api.SignUpAsync("popular");
         await api.AddProfileAsync(nextId);
 
         Assert.Equal(HttpStatusCode.Unauthorized, (await first.GetAsync("/api/v1/profiles/me")).StatusCode);
+    }
+
+    [Fact]
+    public async Task Changing_the_password_ends_every_session()
+    {
+        await using var api = await TestApi.StartAsync();
+        var (id, member) = await api.SignUpAsync("member");
+        await api.AddProfileAsync(id);
+
+        var change = await member.PutAsJsonAsync($"/api/v1/users/{id}", new { password = "a new password" });
+
+        Assert.Equal(HttpStatusCode.NoContent, change.StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await member.GetAsync("/api/v1/profiles/me")).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await LogInAsync(api, "member")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await LogInAsync(api, "member", "a new password")).StatusCode);
+    }
+
+    [Fact]
+    public async Task Sessions_last_a_week()
+    {
+        await using var api = await TestApi.StartAsync();
+        var (_, member) = await api.SignUpAsync("member");
+
+        var token = new JwtSecurityTokenHandler().ReadJwtToken(member.DefaultRequestHeaders.Authorization!.Parameter);
+
+        Assert.InRange(token.ValidTo - DateTime.UtcNow, TimeSpan.FromDays(6.9), TimeSpan.FromDays(7));
+    }
+
+    [Theory]
+    [InlineData("", "new@example.com", "Test12345!")]
+    [InlineData("new", "not-an-email", "Test12345!")]
+    [InlineData("new", "two@at@example.com", "Test12345!")]
+    [InlineData("new", "new@example.com", "7 chars")]
+    [InlineData("new", "new@example.com", null)]
+    public async Task Bad_account_details_are_refused_everywhere(string? username, string? email, string? password)
+    {
+        await using var api = await TestApi.StartAsync();
+        var (_, admin) = await api.SignUpAsync("admin", admin: true);
+        var details = new { username, email, password };
+
+        Assert.Equal(HttpStatusCode.BadRequest, (await api.Anonymous().PostAsJsonAsync("/api/v1/auth/register", details)).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await admin.PostAsJsonAsync("/api/v1/users", details)).StatusCode);
+        Assert.Equal(1, await api.WithDbAsync(db => db.Users.CountAsync()));
+    }
+
+    [Theory]
+    [InlineData("{\"username\":\" \"}", HttpStatusCode.BadRequest)]
+    [InlineData("{\"email\":\"nope\"}", HttpStatusCode.BadRequest)]
+    [InlineData("{\"password\":\"short\"}", HttpStatusCode.BadRequest)]
+    [InlineData("{\"username\":\"other\"}", HttpStatusCode.Conflict)]
+    [InlineData("{\"email\":\"other@example.com\"}", HttpStatusCode.Conflict)]
+    public async Task Bad_changes_are_refused(string body, HttpStatusCode expected)
+    {
+        await using var api = await TestApi.StartAsync();
+        await api.SignUpAsync("other");
+        var (id, member) = await api.SignUpAsync("member");
+
+        var response = await member.PutAsync($"/api/v1/users/{id}", new StringContent(body, Encoding.UTF8, "application/json"));
+
+        Assert.Equal(expected, response.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await LogInAsync(api, "member")).StatusCode);
+    }
+
+    [Fact]
+    public async Task Spaces_around_the_username_and_email_are_dropped()
+    {
+        await using var api = await TestApi.StartAsync();
+        var response = await api.Anonymous().PostAsJsonAsync("/api/v1/auth/register",
+            new { username = " member ", email = " member@example.com ", password = TestApi.Password });
+
+        response.EnsureSuccessStatusCode();
+        var user = await api.WithDbAsync(db => db.Users.SingleAsync());
+        Assert.Equal(("member", "member@example.com"), (user.Username, user.Email));
     }
 
     [Fact]
@@ -148,8 +223,8 @@ public class AccountAccessTests
         Assert.False(ImageMetadataTests.Contains(photo.Data, ImageMetadataTests.Secret));
     }
 
-    private static Task<HttpResponseMessage> LogInAsync(TestApi api, string username) =>
-        api.Anonymous().PostAsJsonAsync("/api/v1/auth/login", new { username, password = TestApi.Password });
+    private static Task<HttpResponseMessage> LogInAsync(TestApi api, string username, string password = TestApi.Password) =>
+        api.Anonymous().PostAsJsonAsync("/api/v1/auth/login", new { username, password });
 
     private static async Task<List<long>> SearchAsync(HttpClient client) =>
         (await client.GetFromJsonAsync<JsonElement>("/api/v1/profiles/search"))

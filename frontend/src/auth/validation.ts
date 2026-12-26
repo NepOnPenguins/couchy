@@ -1,4 +1,4 @@
-// Client-side rules for the register form. The backend only checks that the fields are not empty.
+// Client-side rules for the register form. The backend checks the same ones (AccountRules.cs).
 export const MIN_PASSWORD_LENGTH = 8;
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

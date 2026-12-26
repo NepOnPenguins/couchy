@@ -26,24 +26,21 @@ public class UserService
 
     public async Task<UserResponse> AddUserAsync(CreateUserRequest request)
     {
-        if (string.IsNullOrWhiteSpace(request.Username)
-            || string.IsNullOrWhiteSpace(request.Email)
-            || string.IsNullOrEmpty(request.Password))
-        {
-            throw ApiException.BadRequest("Username, email and password are required");
-        }
+        var username = AccountRules.CheckUsername(request.Username);
+        var email = AccountRules.CheckEmail(request.Email);
+        var password = AccountRules.CheckPassword(request.Password);
 
-        if (await _db.Users.AnyAsync(u => u.Email == request.Email))
+        if (await _db.Users.AnyAsync(u => u.Email == email))
             throw ApiException.Conflict("email is taken");
 
-        if (await _db.Users.AnyAsync(u => u.Username == request.Username))
+        if (await _db.Users.AnyAsync(u => u.Username == username))
             throw ApiException.Conflict("username is taken");
 
         var user = new User
         {
-            Username = request.Username,
-            Email = request.Email,
-            Password = PasswordHasher.Hash(request.Password)
+            Username = username,
+            Email = email,
+            Password = PasswordHasher.Hash(password)
         };
 
         _db.Users.Add(user);
@@ -52,35 +49,30 @@ public class UserService
         return user.ToResponse();
     }
 
-    /// <summary>
-    /// Changes only the values that were sent, are longer than 4 characters and differ
-    /// from the current value. Username and email must stay unique.
-    /// </summary>
-    public async Task UpdateUserAsync(long userId, string? username, string? email, string? password)
+    /// <summary>Changes only the values that were sent. Username and email must stay unique.</summary>
+    public async Task UpdateUserAsync(long userId, UpdateUserRequest request)
     {
         var user = await _db.Users.FirstOrDefaultAsync(u => u.UserId == userId)
                    ?? throw ApiException.NotFound($"user with id: {userId} does not exist");
 
-        if (username != null && username.Length > 4 && user.Username != username)
+        if (request.Username != null)
         {
-            var other = await _db.Users.FirstOrDefaultAsync(u => u.Username == username);
-            if (other != null && other.UserId != userId)
-                throw ApiException.Conflict($"username is already taken by the user with id: {other.UserId}");
-
+            var username = AccountRules.CheckUsername(request.Username);
+            if (await _db.Users.AnyAsync(u => u.Username == username && u.UserId != userId))
+                throw ApiException.Conflict("username is taken");
             user.Username = username;
         }
 
-        if (email != null && email.Length > 4 && user.Email != email)
+        if (request.Email != null)
         {
-            var other = await _db.Users.FirstOrDefaultAsync(u => u.Email == email);
-            if (other != null && other.UserId != userId)
-                throw ApiException.Conflict($"email is already taken by the user with id: {other.UserId}");
-
+            var email = AccountRules.CheckEmail(request.Email);
+            if (await _db.Users.AnyAsync(u => u.Email == email && u.UserId != userId))
+                throw ApiException.Conflict("email is taken");
             user.Email = email;
         }
 
-        if (password != null && password.Length > 4)
-            user.Password = PasswordHasher.Hash(password);
+        if (request.Password != null)
+            user.Password = PasswordHasher.Hash(AccountRules.CheckPassword(request.Password));
 
         await _db.SaveChangesAsync();
     }

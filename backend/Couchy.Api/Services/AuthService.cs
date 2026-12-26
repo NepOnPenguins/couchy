@@ -21,24 +21,21 @@ public class AuthService
 
     public async Task<AuthenticationResponse> RegisterAsync(RegisterRequest request)
     {
-        if (string.IsNullOrWhiteSpace(request.Username)
-            || string.IsNullOrWhiteSpace(request.Email)
-            || string.IsNullOrEmpty(request.Password))
-        {
-            throw ApiException.BadRequest("Username, email and password are required");
-        }
+        var username = AccountRules.CheckUsername(request.Username);
+        var email = AccountRules.CheckEmail(request.Email);
+        var password = AccountRules.CheckPassword(request.Password);
 
-        if (await _db.Users.AnyAsync(u => u.Username == request.Username))
+        if (await _db.Users.AnyAsync(u => u.Username == username))
             throw ApiException.Conflict("username is taken");
 
-        if (await _db.Users.AnyAsync(u => u.Email == request.Email))
+        if (await _db.Users.AnyAsync(u => u.Email == email))
             throw ApiException.Conflict("email is taken");
 
         var user = new User
         {
-            Username = request.Username,
-            Email = request.Email,
-            Password = PasswordHasher.Hash(request.Password),
+            Username = username,
+            Email = email,
+            Password = PasswordHasher.Hash(password),
             Role = Role.ROLE_USER
         };
 

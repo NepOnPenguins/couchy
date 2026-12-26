@@ -61,6 +61,20 @@ then work. A Postman collection is in [`postman/`](postman/).
 dotnet test
 ```
 
+### Changing the database
+
+The API creates and updates its tables on start, using the EF Core migrations in
+`Couchy.Api/Data/Migrations`. After changing an entity or `CouchyDbContext`, add
+a migration and commit it with the change:
+
+```
+dotnet tool restore
+dotnet ef migrations add <Name> --project Couchy.Api
+```
+
+Databases from before migrations are recognized and updated too
+(`Data/DatabaseSetup.cs`).
+
 ## Configuration
 
 Settings are read from `Couchy.Api/appsettings.json`, user secrets and
@@ -70,7 +84,7 @@ environment variables (for example `Jwt__Secret`).
 |---|---|---|
 | `ConnectionStrings:Default` | local PostgreSQL on 5432 | Database connection |
 | `Jwt:Secret` | empty, must be set | Base64 key for signing tokens, at least 32 bytes |
-| `Jwt:ExpirationMinutes` | `24` | How long a login token stays valid |
+| `Jwt:ExpirationMinutes` | `10080` (7 days) | How long a login token stays valid |
 | `Cors:AllowedOrigins` | `http://localhost:5173` | Web app addresses allowed to call the API |
 
 ## API
@@ -100,8 +114,13 @@ All endpoints are under `/api/v1`. "Auth" means the request needs an
 | POST | `/messages/{id}/reject` | yes | Reject a pending request (host only) |
 | GET | `/users` | admin | List users |
 | POST | `/users` | admin | Add a user |
-| PUT | `/users/{id}?username=&email=&password=` | yes | Update my account (admins: any account). A new username means logging in again |
+| PUT | `/users/{id}` | yes | Change username, email or password of my account (admins: any account) |
 | DELETE | `/users/{id}` | yes | Delete my account (admins: any account) |
+
+Usernames must not be blank, emails must look like one, and passwords need at
+least 8 characters. Accounts made before these rules can still log in. After a
+new username or password, every session of that account ends and the member logs
+in again.
 
 Deleted accounts stay in the database, marked as deleted. They are signed out at
 once, cannot log in, and their profile and photos are no longer shown.
@@ -173,7 +192,7 @@ real location is always inside that circle, but not at its centre.
 Couchy.Api/
   Controllers/   HTTP endpoints
   Services/      business rules (auth, profiles, stay requests, location fuzzing)
-  Data/          EF Core database context and table mapping
+  Data/          EF Core database context, table mapping and migrations
   Entities/      database models
   Dtos/          request and response shapes
   Mappers/       entity to response conversion
@@ -186,12 +205,6 @@ postman/           Postman collection
 
 ## Known limitations
 
-- Login tokens last 24 minutes. Change `Jwt:ExpirationMinutes` for longer
-  sessions (for example `1440` for a day).
-- Tables are created with `EnsureCreated`, which does not update an existing
-  database. `Data/SchemaUpdates.cs` adds the later changes on start (the photos
-  table, the longer about column); bigger schema changes will need EF Core
-  migrations.
 - Photos are not resized (up to 5 MB each).
 
 ## Related

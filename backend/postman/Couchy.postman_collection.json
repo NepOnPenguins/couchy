@@ -244,16 +244,12 @@
           "name": "Update user",
           "request": {
             "method": "PUT",
-            "url": {
-              "raw": "{{baseUrl}}/api/v1/users/{{userId}}?email=changed@example.com",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "users", "{{userId}}"],
-              "query": [
-                { "key": "username", "value": "", "disabled": true },
-                { "key": "email", "value": "changed@example.com" },
-                { "key": "password", "value": "", "disabled": true }
-              ]
-            }
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"changed@example.com\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/users/{{userId}}"
           }
         },
         {

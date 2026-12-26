@@ -15,7 +15,8 @@ public class JwtService
         _settings = settings;
     }
 
-    /// <summary>Creates an HS256 token whose subject ("sub") is the username and "uid" the user id.</summary>
+    /// <summary>Creates an HS256 token whose subject ("sub") is the username and "uid" the user id.
+    /// "pwd" ties it to the current password: changing the password ends every session.</summary>
     public string GenerateToken(User user)
     {
         var now = DateTime.UtcNow;
@@ -25,6 +26,7 @@ public class JwtService
         {
             new Claim(JwtRegisteredClaimNames.Sub, user.Username),
             new Claim(AuthenticationSetup.UserIdClaim, user.UserId.ToString()),
+            new Claim(AuthenticationSetup.PasswordClaim, PasswordHasher.Fingerprint(user.Password)),
             new Claim(JwtRegisteredClaimNames.Iat, EpochTime.GetIntDate(now).ToString(), ClaimValueTypes.Integer64)
         };
 

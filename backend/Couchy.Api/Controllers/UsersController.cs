@@ -34,14 +34,10 @@ public class UsersController : ApiControllerBase
     }
 
     [HttpPut("{userId:long}")]
-    public async Task<IActionResult> UpdateUser(
-        long userId,
-        [FromQuery] string? username,
-        [FromQuery] string? email,
-        [FromQuery] string? password)
+    public async Task<IActionResult> UpdateUser(long userId, [FromBody] UpdateUserRequest request)
     {
         RequireOwnAccountOrAdmin(userId);
-        await _userService.UpdateUserAsync(userId, username, email, password);
+        await _userService.UpdateUserAsync(userId, request);
         return NoContent();
     }
 
