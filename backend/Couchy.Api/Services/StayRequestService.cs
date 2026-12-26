@@ -58,7 +58,8 @@ public class StayRequestService
 
         var host = await _db.Profiles
                        .Include(p => p.User)
-                       .FirstOrDefaultAsync(p => p.ProfileId == request.HostProfileId.Value)
+                       .FirstOrDefaultAsync(p => p.ProfileId == request.HostProfileId.Value
+                                                 && p.User.Status == UserStatus.ACTIVE)
                    ?? throw ApiException.NotFound("Host not found");
 
         if (traveler.ProfileId == host.ProfileId)

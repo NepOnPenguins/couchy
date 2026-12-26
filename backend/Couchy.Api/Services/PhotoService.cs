@@ -2,6 +2,7 @@ using Couchy.Api.Common;
 using Couchy.Api.Data;
 using Couchy.Api.Dtos;
 using Couchy.Api.Entities;
+using Couchy.Api.Enums;
 using Microsoft.EntityFrameworkCore;
 
 namespace Couchy.Api.Services;
@@ -95,7 +96,7 @@ public class PhotoService
     public async Task<(byte[] Data, string ContentType)> GetImageAsync(Guid photoId)
     {
         var photo = await _db.ProfilePhotos.AsNoTracking()
-                        .Where(p => p.PhotoId == photoId)
+                        .Where(p => p.PhotoId == photoId && p.Profile.User.Status == UserStatus.ACTIVE)
                         .Select(p => new { p.Data, p.ContentType })
                         .FirstOrDefaultAsync()
                     ?? throw ApiException.NotFound("Photo not found");
@@ -134,7 +135,7 @@ public class PhotoService
         return profileId ?? throw ApiException.NotFound("Profile must be created first");
     }
 
-    /// <summary>Checks the size and the image type, and reads the file into a new photo row.</summary>
+    /// <summary>Checks the size and the image type, removes the metadata, and makes a new photo row.</summary>
     private static async Task<ProfilePhoto> ReadPhotoAsync(IFormFile? file, long profileId)
     {
         if (file == null || file.Length == 0)
@@ -149,12 +150,16 @@ public class PhotoService
         var contentType = ImageFormat.Detect(data)
                           ?? throw ApiException.BadRequest("Photos must be JPG, PNG or WebP images");
 
+        var clean = ImageMetadata.Strip(data, contentType)
+                    ?? throw ApiException.BadRequest("This photo is damaged and cannot be used");
+
         return new ProfilePhoto
         {
             PhotoId = Guid.NewGuid(),
             ProfileId = profileId,
             ContentType = contentType,
-            Data = data,
+            Data = clean,
+            MetadataStripped = true,
             CreatedAt = Clock.Now()
         };
     }

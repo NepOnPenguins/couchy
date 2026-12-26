@@ -98,10 +98,19 @@ All endpoints are under `/api/v1`. "Auth" means the request needs an
 | POST | `/messages` | yes | Send a stay request to a host |
 | POST | `/messages/{id}/accept` | yes | Accept a pending request (host only) |
 | POST | `/messages/{id}/reject` | yes | Reject a pending request (host only) |
-| GET | `/users` | yes | List users |
-| POST | `/users` | yes | Add a user |
-| PUT | `/users/{id}?username=&email=&password=` | yes | Update a user |
-| DELETE | `/users/{id}` | yes | Delete a user (kept in the database, marked as deleted) |
+| GET | `/users` | admin | List users |
+| POST | `/users` | admin | Add a user |
+| PUT | `/users/{id}?username=&email=&password=` | yes | Update my account (admins: any account). A new username means logging in again |
+| DELETE | `/users/{id}` | yes | Delete my account (admins: any account) |
+
+Deleted accounts stay in the database, marked as deleted. They are signed out at
+once, cannot log in, and their profile and photos are no longer shown.
+
+New accounts are never admins. To make one an admin, change it in the database:
+
+```sql
+UPDATE users SET role = 'ROLE_ADMIN' WHERE user_name = '<username>';
+```
 
 ### Creating a profile
 
@@ -130,6 +139,10 @@ Photos are sent as `multipart/form-data` once the profile exists. Each one must
 be a JPG, PNG or WebP image of at most 5 MB; the type is read from the file's
 first bytes, not from what the client claims. They are stored in the database
 (`profile_photos` table).
+
+Metadata is removed before a photo is stored, because phones save the GPS position
+in their photos and photos are public (`Services/ImageMetadata.cs`). Photos stored
+by older versions are cleaned the next time the API starts.
 
 - `PUT /profiles/me/avatar` with one `file` replaces the profile picture.
 - `PUT /profiles/me/photos` replaces the gallery in one step: `keep` lists the
@@ -175,14 +188,11 @@ postman/           Postman collection
 
 - Login tokens last 24 minutes. Change `Jwt:ExpirationMinutes` for longer
   sessions (for example `1440` for a day).
-- Any logged-in member can use the `/users` endpoints, including on other
-  accounts. These should be limited to admins or to the member's own account.
-- Deleted users can still log in and still appear in search.
 - Tables are created with `EnsureCreated`, which does not update an existing
   database. `Data/SchemaUpdates.cs` adds the later changes on start (the photos
   table, the longer about column); bigger schema changes will need EF Core
   migrations.
-- Photos are stored as they were uploaded (up to 5 MB each), not resized.
+- Photos are not resized (up to 5 MB each).
 
 ## Related
 

@@ -30,5 +30,8 @@ public static class SchemaUpdates
             );
             CREATE INDEX IF NOT EXISTS "IX_profile_photos_profile_id" ON profile_photos (profile_id);
             """);
+
+        // Photos stored before this column existed still have their metadata; PhotoCleanup removes it.
+        db.Database.ExecuteSqlRaw("ALTER TABLE profile_photos ADD COLUMN IF NOT EXISTS metadata_stripped boolean NOT NULL DEFAULT false;");
     }
 }

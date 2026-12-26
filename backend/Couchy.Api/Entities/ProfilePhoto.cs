@@ -25,4 +25,7 @@ public class ProfilePhoto
     public string ContentType { get; set; } = "";
     public byte[] Data { get; set; } = Array.Empty<byte>();
     public DateTime CreatedAt { get; set; }
+
+    // False only for photos stored before uploads were cleaned (see PhotoCleanup).
+    public bool MetadataStripped { get; set; }
 }

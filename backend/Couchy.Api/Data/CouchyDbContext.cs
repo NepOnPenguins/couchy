@@ -97,6 +97,7 @@ public class CouchyDbContext : DbContext
             e.Property(p => p.ContentType).HasColumnName("content_type").IsRequired();
             e.Property(p => p.Data).HasColumnName("data").IsRequired();
             e.Property(p => p.CreatedAt).HasColumnName("created_at").HasColumnType(Timestamp);
+            e.Property(p => p.MetadataStripped).HasColumnName("metadata_stripped");
             e.HasIndex(p => p.ProfileId);
 
             // A profile's photos go with it.

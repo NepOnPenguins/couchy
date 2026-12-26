@@ -210,6 +210,7 @@
     },
     {
       "name": "Users",
+      "description": "List and Add need an admin's token. Update and Delete work on your own account, or on any account as an admin.",
       "item": [
         {
           "name": "List users",

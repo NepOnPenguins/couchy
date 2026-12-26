@@ -15,7 +15,7 @@ public class JwtService
         _settings = settings;
     }
 
-    /// <summary>Creates an HS256 token whose subject ("sub") is the username.</summary>
+    /// <summary>Creates an HS256 token whose subject ("sub") is the username and "uid" the user id.</summary>
     public string GenerateToken(User user)
     {
         var now = DateTime.UtcNow;
@@ -24,6 +24,7 @@ public class JwtService
         var claims = new[]
         {
             new Claim(JwtRegisteredClaimNames.Sub, user.Username),
+            new Claim(AuthenticationSetup.UserIdClaim, user.UserId.ToString()),
             new Claim(JwtRegisteredClaimNames.Iat, EpochTime.GetIntDate(now).ToString(), ClaimValueTypes.Integer64)
         };
 

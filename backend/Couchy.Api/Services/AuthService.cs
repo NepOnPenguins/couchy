@@ -54,7 +54,9 @@ public class AuthService
         if (!string.IsNullOrEmpty(request.Username))
             user = await _db.Users.FirstOrDefaultAsync(u => u.Username == request.Username);
 
+        // A deleted account gets the same answer as a wrong password.
         if (user == null
+            || user.Status != UserStatus.ACTIVE
             || string.IsNullOrEmpty(request.Password)
             || !PasswordHasher.Verify(request.Password, user.Password))
         {

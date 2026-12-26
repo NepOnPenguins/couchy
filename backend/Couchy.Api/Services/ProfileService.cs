@@ -168,12 +168,14 @@ public class ProfileService
     }
 
     /// <summary>
-    /// Lists profiles, optionally filtered by city and hosting status.
+    /// Lists the profiles of active members, optionally filtered by city and hosting status.
     /// An unknown hosting status is ignored instead of causing an error.
     /// </summary>
     public async Task<List<ProfileResponse>> GetAllProfilesAsync(string? city, string? hostingStatus)
     {
-        IQueryable<Profile> query = _db.Profiles.AsNoTracking().Include(p => p.User);
+        IQueryable<Profile> query = _db.Profiles.AsNoTracking()
+            .Include(p => p.User)
+            .Where(p => p.User.Status == UserStatus.ACTIVE);
 
         if (city != null)
             query = query.Where(p => p.Location!.City == city);
@@ -194,7 +196,7 @@ public class ProfileService
     {
         var profile = await _db.Profiles.AsNoTracking()
                           .Include(p => p.User)
-                          .FirstOrDefaultAsync(p => p.ProfileId == profileId)
+                          .FirstOrDefaultAsync(p => p.ProfileId == profileId && p.User.Status == UserStatus.ACTIVE)
                       ?? throw ApiException.NotFound("Profile not found");
 
         return profile.ToResponse(await _photoService.GetPhotosOfAsync(profile.ProfileId));

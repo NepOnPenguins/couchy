@@ -3,9 +3,7 @@ using Couchy.Api.Auth;
 using Couchy.Api.Data;
 using Couchy.Api.Middleware;
 using Couchy.Api.Services;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -27,26 +25,8 @@ builder.Services.AddScoped<PhotoService>();
 builder.Services.AddScoped<StayRequestService>();
 builder.Services.AddScoped<UserService>();
 
-// ----- Authentication: stateless JWT bearer tokens -----
-builder.Services
-    .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-    .AddJwtBearer(options =>
-    {
-        // Keep the claim names from the token ("sub") instead of the long Microsoft names.
-        options.MapInboundClaims = false;
-        options.TokenValidationParameters = new TokenValidationParameters
-        {
-            ValidateIssuer = false,
-            ValidateAudience = false,
-            ValidateLifetime = true,
-            ValidateIssuerSigningKey = true,
-            IssuerSigningKey = new SymmetricSecurityKey(jwtSettings.GetKeyBytes()),
-            ClockSkew = TimeSpan.Zero,
-            NameClaimType = "sub" // User.Identity.Name == username
-        };
-    });
-
-builder.Services.AddAuthorization();
+// ----- Authentication: JWT bearer tokens -----
+builder.Services.AddCouchyAuthentication(jwtSettings);
 
 // ----- CORS for the frontend -----
 var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
@@ -108,6 +88,7 @@ using (var scope = app.Services.CreateScope())
     var db = scope.ServiceProvider.GetRequiredService<CouchyDbContext>();
     db.Database.EnsureCreated();
     SchemaUpdates.Apply(db);
+    PhotoCleanup.Apply(db, app.Logger);
 }
 
 if (app.Environment.IsDevelopment())

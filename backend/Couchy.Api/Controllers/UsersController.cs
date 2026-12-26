@@ -1,12 +1,12 @@
 using Couchy.Api.Dtos;
+using Couchy.Api.Enums;
 using Couchy.Api.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Couchy.Api.Controllers;
 
-// NOTE: any logged-in user can call these endpoints, including updating or deleting
-// another user. See "Known limitations" in the README.
+// Members can change or delete their own account. Everything else is for admins.
 [Route("api/v1/users")]
 [Authorize]
 public class UsersController : ApiControllerBase
@@ -19,12 +19,14 @@ public class UsersController : ApiControllerBase
     }
 
     [HttpGet]
+    [Authorize(Roles = nameof(Role.ROLE_ADMIN))]
     public async Task<ActionResult<List<UserResponse>>> GetUsers()
     {
         return Ok(await _userService.GetUsersAsync());
     }
 
     [HttpPost]
+    [Authorize(Roles = nameof(Role.ROLE_ADMIN))]
     public async Task<ActionResult<UserResponse>> AddUser([FromBody] CreateUserRequest request)
     {
         var created = await _userService.AddUserAsync(request);
@@ -38,6 +40,7 @@ public class UsersController : ApiControllerBase
         [FromQuery] string? email,
         [FromQuery] string? password)
     {
+        RequireOwnAccountOrAdmin(userId);
         await _userService.UpdateUserAsync(userId, username, email, password);
         return NoContent();
     }
@@ -45,6 +48,7 @@ public class UsersController : ApiControllerBase
     [HttpDelete("{userId:long}")]
     public async Task<IActionResult> DeleteUser(long userId)
     {
+        RequireOwnAccountOrAdmin(userId);
         await _userService.DeleteUserAsync(userId);
         return NoContent();
     }
