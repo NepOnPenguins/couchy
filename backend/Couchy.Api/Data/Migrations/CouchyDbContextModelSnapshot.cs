@@ -288,6 +288,10 @@ namespace Couchy.Api.Data.Migrations
                                 .HasColumnType("text")
                                 .HasColumnName("city");
 
+                            b1.Property<string>("CityKey")
+                                .HasColumnType("text")
+                                .HasColumnName("city_key");
+
                             b1.Property<string>("Country")
                                 .HasColumnType("text")
                                 .HasColumnName("country");
@@ -295,6 +299,10 @@ namespace Couchy.Api.Data.Migrations
                             b1.Property<string>("District")
                                 .HasColumnType("text")
                                 .HasColumnName("district");
+
+                            b1.Property<string>("DistrictKey")
+                                .HasColumnType("text")
+                                .HasColumnName("district_key");
 
                             b1.Property<double?>("Latitude")
                                 .HasColumnType("double precision")
@@ -305,6 +313,10 @@ namespace Couchy.Api.Data.Migrations
                                 .HasColumnName("longitude");
 
                             b1.HasKey("ProfileId");
+
+                            b1.HasIndex("CityKey");
+
+                            b1.HasIndex("DistrictKey");
 
                             b1.ToTable("profiles");
 

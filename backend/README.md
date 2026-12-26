@@ -99,7 +99,7 @@ All endpoints are under `/api/v1`. "Auth" means the request needs an
 | POST | `/auth/login` | | Log in, returns `{ token }` |
 | POST | `/profiles/me/create` | yes | Create my profile |
 | GET | `/profiles/me` | yes | My profile |
-| GET | `/profiles/search?city=&hostingStatus=` | | List profiles, with optional filters |
+| GET | `/profiles/search?city=&area=&hostingStatus=` | | List profiles, with optional filters. `city` also matches the district, ignoring case and accents; `area` is `west,south,east,north` (see below) |
 | GET | `/profiles/{id}` | | One profile |
 | PATCH | `/profiles/edit/about` | yes | Edit name, about, gender, pronouns, languages, hosting and meeting status |
 | PATCH | `/profiles/edit/home` | yes | Edit location and home details |
@@ -185,6 +185,19 @@ averaging several saves does not reveal the real one.
 Responses include `approxRadiusMeters` (3000). Clients should draw an area of
 that radius around the returned point rather than a pin on an exact spot. The
 real location is always inside that circle, but not at its centre.
+
+### Searching by place
+
+"istanbul", "Istanbul" and "İstanbul" are the same city. `Services/PlaceKey.cs`
+folds a name to lower case letters without accents, and each profile stores that
+key for its city and district (`city_key`, `district_key`, both indexed). A
+search compares its own key with those two, so "kadikoy" finds people in
+Kadıköy, İstanbul. Profiles from before the keys existed get them on start.
+
+Names alone miss people whose profile gives only a district ("Kadıköy", with no
+mention of İstanbul). With `area`, the search returns everyone whose approximate
+point is inside that rectangle, plus people who name the city and live within
+about 100 km of it. Farther away it is another city with the same name.
 
 ## Project structure
 

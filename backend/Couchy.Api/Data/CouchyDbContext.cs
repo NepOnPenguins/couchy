@@ -67,6 +67,10 @@ public class CouchyDbContext : DbContext
                 loc.Property(l => l.Latitude).HasColumnName("latitude");
                 loc.Property(l => l.Longitude).HasColumnName("longitude");
                 loc.Property(l => l.District).HasColumnName("district");
+                loc.Property(l => l.CityKey).HasColumnName("city_key");
+                loc.Property(l => l.DistrictKey).HasColumnName("district_key");
+                loc.HasIndex(l => l.CityKey);
+                loc.HasIndex(l => l.DistrictKey);
             });
 
             e.OwnsOne(p => p.HomeDetails, home =>

@@ -36,7 +36,8 @@
     "map": {
       "label": "Couchy üyeleri haritası",
       "cluster_one": "Burada {{count}} kişi var, yakınlaştırmak için tıkla",
-      "cluster_other": "Burada {{count}} kişi var, yakınlaştırmak için tıkla"
+      "cluster_other": "Burada {{count}} kişi var, yakınlaştırmak için tıkla",
+      "viewProfile": "Profili gör"
     }
   },
   "search": {
@@ -45,8 +46,15 @@
     "submit": "Ara",
     "required": "Aramak için bir şehir gir.",
     "title": "Ev sahibi ara",
-    "resultsFor": "{{city}} şehrindeki ev sahipleri",
-    "comingSoon": "Arama sonuçları yakında burada olacak."
+    "resultsFor": "{{city}} bölgesindeki üyeler",
+    "count_one": "{{count}} kişi",
+    "count_other": "{{count}} kişi",
+    "speaks": "Konuştuğu diller: {{languages}}",
+    "showMore": "Daha fazla göster",
+    "emptyCity": "{{city}} için henüz kimse yok",
+    "emptyAll": "Henüz üye yok",
+    "emptyHint": "Yakındaki daha büyük bir şehri dene ya da haritada gezin.",
+    "suggestions": "Önerilen yerler"
   },
   "hostingStatus": {
     "CAN_HOST": "Misafir ağırlayabilir",

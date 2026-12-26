@@ -7,20 +7,25 @@ import type {
   UpdateAboutRequest,
   UpdateHomeRequest,
 } from '../api/types';
+import { formatArea, type Area } from '../utils/area';
 
 export interface ProfileSearch {
   city?: string;
+  /** Also find everyone in this part of the map. */
+  area?: Area;
   hostingStatus?: HostingStatus;
 }
 
 export const profileService = {
   /**
-   * GET /api/v1/profiles/search (public). Both filters are optional; the city must match exactly.
+   * GET /api/v1/profiles/search (public). All filters are optional. The city also matches
+   * districts, ignoring case and accents; with an area, everyone living there is found too.
    * Coordinates in the result are already approximate (the backend never stores the real point).
    */
   async search(filters: ProfileSearch = {}, signal?: AbortSignal): Promise<ProfileResponse[]> {
     const params = new URLSearchParams();
     if (filters.city) params.set('city', filters.city);
+    if (filters.area) params.set('area', formatArea(filters.area));
     if (filters.hostingStatus) params.set('hostingStatus', filters.hostingStatus);
     const query = params.toString();
     return apiRequest<ProfileResponse[]>(`/api/v1/profiles/search${query ? `?${query}` : ''}`, {

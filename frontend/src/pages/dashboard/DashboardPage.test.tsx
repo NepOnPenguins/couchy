@@ -64,14 +64,14 @@ describe('Dashboard', () => {
     expect(within(card).getByText('Can host')).toBeInTheDocument();
     expect(within(card).getByText('Kadıköy, İstanbul, Türkiye')).toBeInTheDocument();
     expect(within(card).getByText(/^Member since /)).toBeInTheDocument();
-    expect(within(card).getByRole('link', { name: 'View my profile' })).toHaveAttribute('href', '/profiles/1');
+    expect(within(card).getByRole('link', { name: 'View my profile' })).toHaveAttribute('href', '/profiles/deniz');
 
     // About, languages and location are done; the photo is not (uploads come later).
     expect(screen.getByRole('progressbar', { name: 'Profile' })).toHaveAttribute('aria-valuenow', '75');
     expect(screen.getByRole('heading', { name: 'Add your “My Home” details' })).toBeInTheDocument();
 
     const requests = screen.getByRole('region', { name: 'Upcoming requests' });
-    expect(await within(requests).findByRole('link', { name: 'Lena Hoffmann' })).toHaveAttribute('href', '/profiles/2');
+    expect(await within(requests).findByRole('link', { name: 'Lena Hoffmann' })).toHaveAttribute('href', '/profiles/lena');
     expect(within(requests).getByText(/Berlin, Germany/)).toBeInTheDocument();
     expect(within(requests).getByText('“Hi! Could I stay two nights?”')).toBeInTheDocument();
     expect(within(requests).getByText('Pending')).toBeInTheDocument();

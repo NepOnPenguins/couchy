@@ -5,8 +5,8 @@ import i18n from '../i18n';
 
 // Leaflet needs a real browser (layout, tiles). Tests check the pins it is given instead.
 vi.mock('../pages/home/HostMap', () => ({
-  default: ({ pins }: { pins: { id: string; name: string }[] }) => (
-    <ul data-testid="host-map">
+  default: ({ pins, focus }: { pins: { id: string; name: string }[]; focus?: { name: string }[] }) => (
+    <ul data-testid="host-map" data-focus={focus?.map((pin) => pin.name).join()}>
       {pins.map((pin) => (
         <li key={pin.id}>{pin.name}</li>
       ))}

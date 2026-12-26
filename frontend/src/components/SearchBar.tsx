@@ -1,6 +1,11 @@
-import { useId, useState, type FormEvent } from 'react';
+import { useId, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
+import { findBigCity } from '../data/bigCities';
+import { usePlaceSuggestions } from '../hooks/usePlaceSuggestions';
+import type { FoundPlace } from '../services/geocodingService';
+import { formatArea } from '../utils/area';
+import { PlaceOptions } from './PlaceOptions';
 
 interface SearchBarProps {
   initialCity?: string;
@@ -12,7 +17,10 @@ interface SearchBarProps {
   autoFocus?: boolean;
 }
 
-/** City search. Submitting goes to /search?city=... */
+/**
+ * City search with suggestions. Submitting goes to /search?city=...; picking a suggestion also adds
+ * the area it covers, unless the search page knows the city by its name.
+ */
 export function SearchBar({ initialCity = '', variant = 'regular', autoFocus = false }: SearchBarProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -20,6 +28,12 @@ export function SearchBar({ initialCity = '', variant = 'regular', autoFocus = f
   const [showRequired, setShowRequired] = useState(false);
   const inputId = useId();
   const errorId = useId();
+  const listId = useId();
+  const [open, setOpen] = useState(false);
+  // No suggestion is active until the user moves to one, so Enter searches for what they typed.
+  const [active, setActive] = useState(-1);
+  const { places } = usePlaceSuggestions(open ? city : '');
+  const showList = open && places.length > 0;
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -28,7 +42,35 @@ export function SearchBar({ initialCity = '', variant = 'regular', autoFocus = f
       setShowRequired(true);
       return;
     }
+    setOpen(false);
     void navigate(`/search?${new URLSearchParams({ city: trimmed }).toString()}`);
+  }
+
+  function choose(place: FoundPlace) {
+    setCity(place.name);
+    setOpen(false);
+    const params = new URLSearchParams({ city: place.name });
+    const area = formatArea(place.area);
+    const known = findBigCity(place.name);
+    if (!known || formatArea(known.area) !== area) params.set('area', area);
+    void navigate(`/search?${params.toString()}`);
+  }
+
+  function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+    if (!showList) return;
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      setActive((index) => (index + 1) % places.length);
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      setActive((index) => (index <= 0 ? places.length : index) - 1);
+    } else if (event.key === 'Enter' && places[active]) {
+      event.preventDefault();
+      choose(places[active]);
+    } else if (event.key === 'Escape') {
+      event.preventDefault();
+      setOpen(false);
+    }
   }
 
   return (
@@ -44,17 +86,26 @@ export function SearchBar({ initialCity = '', variant = 'regular', autoFocus = f
         <input
           id={inputId}
           type="search"
+          role="combobox"
+          aria-expanded={showList}
+          aria-controls={listId}
+          aria-autocomplete="list"
+          aria-activedescendant={showList && places[active] ? `${listId}-${active}` : undefined}
           className="search-bar__input"
           value={city}
           placeholder={variant === 'regular' ? t('search.placeholder') : t('search.label')}
-          autoComplete="address-level2"
+          autoComplete="off"
           autoFocus={autoFocus}
           aria-invalid={showRequired || undefined}
           aria-describedby={showRequired ? errorId : undefined}
           onChange={(event) => {
             setCity(event.target.value);
+            setOpen(true);
+            setActive(-1);
             if (showRequired) setShowRequired(false);
           }}
+          onBlur={() => setOpen(false)}
+          onKeyDown={handleKeyDown}
         />
         <button
           type="submit"
@@ -62,6 +113,15 @@ export function SearchBar({ initialCity = '', variant = 'regular', autoFocus = f
         >
           {t('search.submit')}
         </button>
+        <PlaceOptions
+          id={listId}
+          label={t('search.suggestions')}
+          open={showList}
+          places={places}
+          active={active}
+          onActive={setActive}
+          onChoose={choose}
+        />
       </div>
       {showRequired && (
         <p id={errorId} className="field__error" role="alert">

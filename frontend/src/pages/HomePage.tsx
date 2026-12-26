@@ -40,6 +40,7 @@ export default function HomePage() {
   return (
     <div className="home">
       <section className="home__panel" aria-labelledby="home-title">
+        <div className="home__ring" aria-hidden="true" />
         <div className="home__content">
           <h1 id="home-title" className="home__title">
             {t('home.titleLine1')} <span className="home__title-accent">{t('home.titleLine2')}</span>

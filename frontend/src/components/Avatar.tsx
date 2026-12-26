@@ -22,7 +22,7 @@ export function Avatar({ name, photoUrl, size = 'md', className }: AvatarProps) 
       .join('') || '?';
   return (
     <span className={`avatar avatar--${size}${className ? ` ${className}` : ''}`} aria-hidden="true">
-      {src ? <img src={src} alt="" className="avatar__img" onError={() => setFailedUrl(src)} /> : initials}
+      {src ? <img src={src} alt="" className="avatar__img" loading="lazy" onError={() => setFailedUrl(src)} /> : initials}
     </span>
   );
 }

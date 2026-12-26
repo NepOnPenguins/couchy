@@ -1,8 +1,11 @@
 import type { HostingStatus, ProfileResponse } from '../../api/types';
+import { placeKey } from '../../utils/placeKey';
 
 /** One person on the start page map: a real profile, or one of the sample hosts. */
 export interface MapPin {
   id: string;
+  /** Real members only: their popup links to the profile. */
+  username?: string;
   name: string;
   city: string | null;
   district: string | null;
@@ -16,19 +19,6 @@ export interface MapPin {
 
 export function isHost(pin: Pick<MapPin, 'hostingStatus'>): boolean {
   return pin.hostingStatus === 'CAN_HOST' || pin.hostingStatus === 'MAY_HOST';
-}
-
-/**
- * Folds the ways people type the same name: "İstanbul", "Istanbul" and "istanbul", or
- * "São Paulo" and "Sao Paulo", all give the same key. Works the same in every language.
- */
-function placeKey(name: string): string {
-  return name
-    .trim()
-    .normalize('NFD')
-    .replace(/\p{M}/gu, '')
-    .toLowerCase()
-    .replace(/ı/g, 'i');
 }
 
 /** Number of people who host, and the number of different cities they are in. */
@@ -52,6 +42,7 @@ export function pinsFromProfiles(profiles: ProfileResponse[]): MapPin[] {
     return [
       {
         id: `profile-${profile.profileId}`,
+        username: profile.username ?? undefined,
         name: profile.firstName ?? profile.username ?? '',
         city: profile.location?.city ?? null,
         district: profile.location?.district ?? null,

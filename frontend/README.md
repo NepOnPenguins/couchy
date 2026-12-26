@@ -92,6 +92,16 @@ src/
   ("7", "10+", "50+") with [supercluster](https://github.com/mapbox/supercluster);
   clicking it zooms in until they split. The mouse wheel zooms the map.
   Leaflet is loaded lazily, after the rest of the page.
+- **Search.** `/search?city=…` (`src/pages/search/`) shows people in that city or
+  district as cards, those who can host first, next to the same map as the start
+  page. The map has every member and opens on the results, so you can drag and
+  zoom to other places; pins link to profiles (`/profiles/<username>`). Without a
+  city it lists everyone.
+- **City suggestions.** The search bar suggests places while you type. About 115
+  well-known cities are built in (`src/data/bigCities.ts`, also by names like
+  "Londra"), so "ist" shows İstanbul at once, even when Photon is slow or down;
+  Photon adds the rest, cities before villages. Each place has an area on the
+  map, and the search finds everyone living in it: İstanbul includes Kadıköy.
 - **Sample hosts.** So the map does not look empty while Couchy has few members,
   the start page adds 300 made-up hosts in about 100 cities
   (`src/pages/home/demoHosts.ts`, with placeholder portraits from
@@ -115,6 +125,9 @@ src/
   3 to 6 photos are required (JPG, PNG or WebP, up to 5 MB each), and a
   message shows while there are fewer than 3. Photos are uploaded right after
   the profile is created; if that fails, the edit page opens to add them again.
+  Photon lists the centers of big Turkish cities as districts of a smaller
+  municipality (İzmir as part of Konak), and towns without their city, so
+  `geocodingService.ts` saves the province as the city there: "Kadıköy, İstanbul".
   The city and district it finds can be corrected by hand. The exact point is
   sent once; the backend stores only a shifted one. A user without a profile
   who lands on the dashboard is sent here; other pages show a "create your
@@ -132,8 +145,8 @@ src/
 
 Done: start page (green panel, search, host numbers, map with photo pins,
 clustering and sample hosts), Login, Register, About us, TR/EN switch,
-light/dark theme, session handling, the profile gate, **profile creation**, and
-the **dashboard**: profile card (photo, name, username, place, local time,
+light/dark theme, session handling, the profile gate, **profile creation**,
+**search** (cards and map), and the **dashboard**: profile card (photo, name, username, place, local time,
 member since, hosting and meeting status), onboarding cards, upcoming requests (accept /
 reject) and upcoming stays, plus the signed-in top bar with Dashboard, Messages
 and Search.
@@ -147,4 +160,4 @@ Mock services and placeholders (same interface a real API would have):
 - **Last online**: the preview card shows "now"; the backend does not track it.
 
 Placeholders for the next parts: a member's profile page (where the 3 to 6
-photos will be shown full size), search results, Messages and account settings.
+photos will be shown full size), Messages and account settings.

@@ -1,9 +1,8 @@
-import { useEffect, useId, useState } from 'react';
+import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { geocodingService, type Place } from '../../services/geocodingService';
-
-const DEBOUNCE_MS = 350;
-const MIN_QUERY = 2;
+import { PlaceOptions } from '../../components/PlaceOptions';
+import { usePlaceSuggestions } from '../../hooks/usePlaceSuggestions';
+import type { Place } from '../../services/geocodingService';
 
 interface LocationSearchProps {
   onSelect: (place: Place) => void;
@@ -11,44 +10,17 @@ interface LocationSearchProps {
   describedBy?: string;
 }
 
-type Status = 'idle' | 'loading' | 'done' | 'error';
-
 /** "Where do you live?" input with suggestions (a combobox: arrow keys, Enter, Escape). */
 export function LocationSearch({ onSelect, invalid = false, describedBy }: LocationSearchProps) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const [query, setQuery] = useState('');
-  const [results, setResults] = useState<Place[]>([]);
-  const [status, setStatus] = useState<Status>('idle');
   const [open, setOpen] = useState(false);
-  const [active, setActive] = useState(-1);
+  const [active, setActive] = useState(0);
+  const { status, places } = usePlaceSuggestions(query);
   const inputId = useId();
   const listId = useId();
 
-  const trimmed = query.trim();
-
-  useEffect(() => {
-    if (trimmed.length < MIN_QUERY) return;
-    const controller = new AbortController();
-    const timer = window.setTimeout(() => {
-      setStatus('loading');
-      geocodingService
-        .search(trimmed, i18n.language, controller.signal)
-        .then((places) => {
-          setResults(places);
-          setActive(places.length > 0 ? 0 : -1);
-          setStatus('done');
-        })
-        .catch(() => {
-          if (!controller.signal.aborted) setStatus('error');
-        });
-    }, DEBOUNCE_MS);
-    return () => {
-      window.clearTimeout(timer);
-      controller.abort();
-    };
-  }, [trimmed, i18n.language]);
-
-  const showList = open && trimmed.length >= MIN_QUERY && status !== 'idle';
+  const showList = open && status !== 'idle';
 
   function choose(place: Place) {
     onSelect(place);
@@ -73,7 +45,7 @@ export function LocationSearch({ onSelect, invalid = false, describedBy }: Locat
           aria-expanded={showList}
           aria-controls={listId}
           aria-autocomplete="list"
-          aria-activedescendant={showList && active >= 0 ? `${listId}-${active}` : undefined}
+          aria-activedescendant={showList && places[active] ? `${listId}-${active}` : undefined}
           aria-invalid={invalid || undefined}
           aria-describedby={describedBy}
           autoComplete="off"
@@ -82,21 +54,21 @@ export function LocationSearch({ onSelect, invalid = false, describedBy }: Locat
           onChange={(event) => {
             setQuery(event.target.value);
             setOpen(true);
-            if (event.target.value.trim().length < MIN_QUERY) setStatus('idle');
+            setActive(0);
           }}
           onFocus={() => setOpen(true)}
           onBlur={() => setOpen(false)}
           onKeyDown={(event) => {
-            if (event.key === 'ArrowDown' && results.length) {
+            if (event.key === 'ArrowDown' && places.length) {
               event.preventDefault();
               setOpen(true);
-              setActive((index) => (index + 1) % results.length);
-            } else if (event.key === 'ArrowUp' && results.length) {
+              setActive((index) => (index + 1) % places.length);
+            } else if (event.key === 'ArrowUp' && places.length) {
               event.preventDefault();
-              setActive((index) => (index - 1 + results.length) % results.length);
-            } else if (event.key === 'Enter' && showList && results[active]) {
+              setActive((index) => (index - 1 + places.length) % places.length);
+            } else if (event.key === 'Enter' && showList && places[active]) {
               event.preventDefault();
-              choose(results[active]);
+              choose(places[active]);
             } else if (event.key === 'Escape') {
               setOpen(false);
             }
@@ -104,30 +76,19 @@ export function LocationSearch({ onSelect, invalid = false, describedBy }: Locat
         />
       </div>
 
-      <ul id={listId} role="listbox" className="combobox__list" hidden={!showList}>
-        {status === 'loading' && results.length === 0 && <li className="combobox__note">{t('common.loading')}</li>}
+      <PlaceOptions
+        id={listId}
+        label={t('createProfile.location.search')}
+        open={showList}
+        places={places}
+        active={active}
+        onActive={setActive}
+        onChoose={choose}
+      >
+        {status === 'loading' && places.length === 0 && <li className="combobox__note">{t('common.loading')}</li>}
         {status === 'error' && <li className="combobox__note">{t('createProfile.location.searchError')}</li>}
-        {status === 'done' && results.length === 0 && <li className="combobox__note">{t('createProfile.location.noResults')}</li>}
-        {status !== 'error' &&
-          results.map((place, index) => (
-            <li
-              key={place.id}
-              id={`${listId}-${index}`}
-              role="option"
-              aria-selected={index === active}
-              className={index === active ? 'combobox__option combobox__option--active' : 'combobox__option'}
-              // mousedown, not click: the input's blur would close the list first.
-              onMouseDown={(event) => {
-                event.preventDefault();
-                choose(place);
-              }}
-              onMouseEnter={() => setActive(index)}
-            >
-              <span className="combobox__name">{place.name}</span>
-              <span className="combobox__detail">{place.detail}</span>
-            </li>
-          ))}
-      </ul>
+        {status === 'done' && places.length === 0 && <li className="combobox__note">{t('createProfile.location.noResults')}</li>}
+      </PlaceOptions>
     </div>
   );
 }

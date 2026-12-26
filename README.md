@@ -65,8 +65,8 @@ For development without Docker, API endpoints and design notes, see
 ## Status
 
 Done: accounts, profiles, approximate locations, stay requests (API), and the
-web app's start page, login, sign-up, about page, profile creation (with a
-location picker) and dashboard.
+web app's start page, login, sign-up, about page, profile creation and editing
+(with a location picker), dashboard and search (result cards next to a map).
 
-Next: editing the profile and home details, search results, member profiles and
-Messages.
+Next: member profiles with stay requests, then live chat. The full list is in
+[`docs/CHECKLIST.md`](docs/CHECKLIST.md).

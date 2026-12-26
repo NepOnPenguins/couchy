@@ -42,9 +42,10 @@ public class ProfilesController : ApiControllerBase
     [AllowAnonymous]
     public async Task<ActionResult<List<ProfileResponse>>> GetAllProfiles(
         [FromQuery] string? city,
+        [FromQuery] string? area,
         [FromQuery] string? hostingStatus)
     {
-        return Ok(await _profileService.GetAllProfilesAsync(city, hostingStatus));
+        return Ok(await _profileService.GetAllProfilesAsync(city, SearchArea.Parse(area), hostingStatus));
     }
 
     // (AUTH)

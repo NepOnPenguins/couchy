@@ -4,6 +4,7 @@ import type { ProfileResponse, StayRequestResponse } from '../../api/types';
 import { Avatar } from '../../components/Avatar';
 import { formatRelativeDay } from '../../utils/dates';
 import { displayName } from './dashboardData';
+import { profilePath } from '../../utils/profilePath';
 
 interface RequestsCardProps {
   id: string;
@@ -71,7 +72,7 @@ export function RequestsCard({
                 <Avatar name={name} />
                 <div className="request__body">
                   <div className="request__top">
-                    <Link to={`/profiles/${otherId}`} className="request__name">
+                    <Link to={profilePath(otherUsername)} className="request__name">
                       {name}
                     </Link>
                     <span className={`status status--${request.status.toLowerCase()}`}>

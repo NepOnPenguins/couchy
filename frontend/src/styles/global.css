@@ -575,7 +575,8 @@ a:hover {
 
 .home__panel {
   position: relative;
-  overflow: hidden;
+  /* Above the map: the search suggestions may reach over it on small screens. */
+  z-index: 1;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -584,8 +585,15 @@ a:hover {
   color: var(--panel-text);
 }
 
-/* Decorative dashed ring in the corner */
-.home__panel::after {
+/* Decorative dashed ring in the corner, cut off at the edge of the panel */
+.home__ring {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.home__ring::after {
   content: '';
   position: absolute;
   right: -140px;
@@ -645,6 +653,7 @@ a:hover {
 
 .home__map {
   position: relative;
+  isolation: isolate;
   min-height: 420px;
   background: var(--map-bg);
 }
@@ -683,6 +692,9 @@ a:hover {
    Search bar
    ========================================================================== */
 .search-bar {
+  /* Keeps the suggestions above the page but below the nav. */
+  position: relative;
+  z-index: 5;
   margin-bottom: 24px;
 }
 
@@ -693,6 +705,7 @@ a:hover {
 }
 
 .search-bar__row {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -804,13 +817,13 @@ a:hover {
   filter: var(--map-tile-filter);
 }
 
-.host-map .leaflet-control-attribution {
+.host-map .leaflet-container .leaflet-control-attribution {
   background: color-mix(in srgb, var(--color-surface) 85%, transparent);
   color: var(--color-muted);
   font-size: 11px;
 }
 
-.host-map .leaflet-control-attribution a {
+.host-map .leaflet-container .leaflet-control-attribution a {
   color: var(--color-primary);
 }
 
@@ -2379,6 +2392,8 @@ a:hover {
   border-radius: 14px;
   background: var(--color-surface);
   box-shadow: var(--shadow-lg);
+  color: var(--color-text);
+  text-align: left;
 }
 
 .combobox__option {
@@ -2895,4 +2910,179 @@ a:hover {
   margin: 0;
   color: var(--color-success);
   font-weight: 800;
+}
+
+/* ==========================================================================
+   Search results: cards on the left, the map on the right (above them on small screens)
+   ========================================================================== */
+.search-page {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 28px var(--gutter) 64px;
+}
+
+.search-page__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+
+.search-page__list h1 {
+  margin: 0 0 4px;
+  overflow-wrap: anywhere;
+}
+
+.search-page__cards {
+  display: grid;
+  gap: 14px;
+  margin: 16px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.search-page__empty {
+  margin-top: 16px;
+}
+
+.search-page__empty p {
+  margin: 0;
+}
+
+.search-page__empty-title {
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.search-page__map {
+  position: sticky;
+  top: 100px;
+  height: calc(100vh - 130px);
+  min-height: 420px;
+  overflow: hidden;
+  /* Leaflet uses high z-index values; keep them inside, below the nav and its menus. */
+  isolation: isolate;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: var(--map-bg);
+}
+
+.member-card {
+  position: relative;
+  display: flex;
+  gap: 16px;
+  padding: 18px;
+  border: 1px solid var(--color-border);
+  border-radius: 22px;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+  transition: border-color 0.15s ease;
+}
+
+.member-card:hover {
+  border-color: var(--color-primary);
+}
+
+.member-card__avatar {
+  width: 72px;
+  height: 72px;
+  font-size: 1.4rem;
+}
+
+.member-card__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.member-card__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 10px;
+}
+
+.member-card__name {
+  margin: 0;
+  font-size: 1.1rem;
+  overflow-wrap: anywhere;
+}
+
+.member-card__name a {
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+/* The link covers the whole card. */
+.member-card__name a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 22px;
+}
+
+.member-card__name a:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.member-card__name a:focus-visible::after {
+  box-shadow: var(--focus-ring);
+}
+
+.member-card__place,
+.member-card__languages {
+  margin: 2px 0 0;
+  color: var(--color-muted);
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.member-card__about {
+  margin: 10px 0 0;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.host-map .host-popup__link {
+  display: block;
+  margin-top: 10px;
+  color: var(--color-primary);
+  font-weight: 800;
+}
+
+@media (max-width: 960px) {
+  .search-page__grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  .search-page__map {
+    position: relative;
+    top: 0;
+    order: -1;
+    height: 320px;
+    min-height: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .search-page {
+    padding: 18px 16px 40px;
+  }
+
+  .search-page__map {
+    height: 260px;
+  }
+
+  .member-card {
+    padding: 14px;
+    gap: 12px;
+  }
+
+  .member-card__avatar {
+    width: 56px;
+    height: 56px;
+  }
 }

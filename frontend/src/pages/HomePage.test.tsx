@@ -124,7 +124,7 @@ describe('Start page', () => {
     const { router } = renderApp('/');
 
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Find a couch, meet a local.');
-    await user.type(screen.getByRole('searchbox', { name: 'Where are you going?' }), 'İzmir');
+    await user.type(screen.getByRole('combobox', { name: 'Where are you going?' }), 'İzmir');
     await user.click(screen.getByRole('button', { name: 'Search' }));
 
     expect(router.state.location.pathname).toBe('/search');

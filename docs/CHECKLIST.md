@@ -51,16 +51,22 @@ people. Nothing in the trash is deleted automatically.
 
 ## Step 2: Search (`/search`)
 
-- [ ] Match cities regardless of case and accents. Today "istanbul", "Istanbul"
+- [x] Match cities regardless of case and accents. Today "istanbul", "Istanbul"
       and "İstanbul" are three different cities
-- [ ] Save the right city when someone picks a big city. Choosing "İzmir" in the
+- [x] Save the right city when someone picks a big city. Choosing "İzmir" in the
       profile form saves the city as "Konak" and İzmir as the district, so a search
       for Izmir does not find them
-- [ ] Result cards: photo, name, city, languages, hosting status
-- [ ] Loading, empty and error states
+- [x] Result cards: photo, name,where they live, languages, hosting status, 20-30 word about section.
+- [x] Loading, empty and error states
+- [x] surfable map with mouse
+- [x] zooming in zooming out creates bubbles when surfing on map
+- [x] Searching a city finds people in all its districts (Istanbul finds Kadıköy)
+- [x] Suggest places while typing ("ist" shows İstanbul)
+- [x] Profile links use the username: `/profiles/nep`, not `/profiles/1`
 
-## Step 3: Member profile and stay request (`/profiles/:id`)
+## Step 3: Member profile and stay request (`/profiles/:username`)
 
+- [ ] Get a profile by username from the API (today only by number)
 - [ ] Photo gallery, about, languages, home details
 - [ ] Map with an approximate circle, not a pin
 - [ ] Add arrival and departure dates to stay requests (API and database)

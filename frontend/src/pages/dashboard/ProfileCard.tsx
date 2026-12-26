@@ -6,6 +6,7 @@ import { Avatar } from '../../components/Avatar';
 import { useNow } from '../../hooks/useNow';
 import { formatLocalTime, formatMonthYear } from '../../utils/dates';
 import { displayName, placeName } from './dashboardData';
+import { profilePath } from '../../utils/profilePath';
 
 const icon = {
   place: (
@@ -83,7 +84,7 @@ export function ProfileCard({ profile, username, memberSince }: ProfileCardProps
         <Link to="/profile/edit" className="btn btn--lg profile-card__edit">
           {t('dashboard.profile.edit')}
         </Link>
-        <Link to={`/profiles/${profile.profileId}`} className="btn btn--lg profile-card__view">
+        <Link to={profilePath(profile.username)} className="btn btn--lg profile-card__view">
           {t('dashboard.profile.view')}
         </Link>
       </div>

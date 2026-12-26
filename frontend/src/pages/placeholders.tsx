@@ -2,8 +2,7 @@
 // navigation, the login redirects and the "create your profile first" gate work end to end.
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useSearchParams } from 'react-router';
-import { SearchBar } from '../components/SearchBar';
+import { Link } from 'react-router';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
 function ComingSoon({ title, children }: { title: string; children?: ReactNode }) {
@@ -31,22 +30,6 @@ export function UserProfilePage() {
 export function SettingsPage() {
   const { t } = useTranslation();
   return <ComingSoon title={t('account.settings')} />;
-}
-
-export function SearchPage() {
-  const { t } = useTranslation();
-  const [params] = useSearchParams();
-  const city = params.get('city')?.trim() ?? '';
-  useDocumentTitle(t('search.title'));
-
-  return (
-    <section className="page" aria-labelledby="search-title">
-      <h1 id="search-title">{city ? t('search.resultsFor', { city }) : t('search.title')}</h1>
-      {/* key: a new search from the nav resets the field to the new city */}
-      <SearchBar key={city} initialCity={city} autoFocus={!city} />
-      <p className="muted">{t('search.comingSoon')}</p>
-    </section>
-  );
 }
 
 export function NotFoundPage() {

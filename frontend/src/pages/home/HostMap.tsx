@@ -3,7 +3,9 @@ import 'leaflet/dist/leaflet.css';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MapContainer, Marker, Popup, TileLayer, useMap, useMapEvents } from 'react-leaflet';
+import { Link } from 'react-router';
 import Supercluster from 'supercluster';
+import { profilePath } from '../../utils/profilePath';
 import { clusterLabel, clusterSize, type MapPin } from './hostStats';
 
 // The whole world, when there is nobody to show yet.
@@ -138,20 +140,25 @@ function ClusteredPins({ pins }: { pins: MapPin[] }) {
           <span className="host-popup__name">{pin.name}</span>
           {place && <span className="host-popup__place">{place}</span>}
           <span className={hosts ? 'badge badge--can' : 'badge'}>{t(`hostingStatus.${pin.hostingStatus}`)}</span>
+          {pin.username && (
+            <Link to={profilePath(pin.username)} className="host-popup__link">
+              {t('home.map.viewProfile')}
+            </Link>
+          )}
         </Popup>
       </Marker>
     );
   });
 }
 
-/** Zooms to show every pin once they arrive (keeping clear of the floating nav at the top). */
-function FitToPins({ pins }: { pins: MapPin[] }) {
+/** Zooms to show the given pins once they arrive, with some room at the top. */
+function FitToPins({ pins, top }: { pins: MapPin[]; top: number }) {
   const map = useMap();
   useEffect(() => {
     if (pins.length === 0) return;
     const bounds = L.latLngBounds(pins.map((p) => [p.latitude, p.longitude] as L.LatLngTuple));
-    map.fitBounds(bounds, { paddingTopLeft: [60, 120], paddingBottomRight: [60, 60], maxZoom: 11 });
-  }, [map, pins]);
+    map.fitBounds(bounds, { paddingTopLeft: [60, top], paddingBottomRight: [60, 60], maxZoom: 11 });
+  }, [map, pins, top]);
   return null;
 }
 
@@ -167,7 +174,13 @@ function ZoomControlBottomRight() {
   return null;
 }
 
-export default function HostMap({ pins }: { pins: MapPin[] }) {
+interface HostMapProps {
+  pins: MapPin[];
+  /** Open on these pins instead of on all of them (search results). All pins stay on the map. */
+  focus?: MapPin[];
+}
+
+export default function HostMap({ pins, focus }: HostMapProps) {
   const { t } = useTranslation();
 
   return (
@@ -179,12 +192,16 @@ export default function HostMap({ pins }: { pins: MapPin[] }) {
         maxZoom={MAX_ZOOM}
         scrollWheelZoom
         zoomControl={false}
+        // Without a limit, one quick flick throws the map far away from everyone.
+        inertiaMaxSpeed={600}
         worldCopyJump
       >
         <TileLayer url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" attribution={OSM_ATTRIBUTION} maxZoom={19} className="host-map__tiles" />
         <ZoomControlBottomRight />
-        <FitToPins pins={pins} />
         <ClusteredPins pins={pins} />
+        {/* After ClusteredPins, which must already be listening when this moves the map. On the
+            start page the nav floats over the top of the map, so it needs more room there. */}
+        <FitToPins pins={focus?.length ? focus : pins} top={focus ? 70 : 120} />
       </MapContainer>
     </div>
   );

@@ -36,7 +36,8 @@
     "map": {
       "label": "Map of Couchy members",
       "cluster_one": "{{count}} person here, click to zoom in",
-      "cluster_other": "{{count}} people here, click to zoom in"
+      "cluster_other": "{{count}} people here, click to zoom in",
+      "viewProfile": "View profile"
     }
   },
   "search": {
@@ -45,8 +46,15 @@
     "submit": "Search",
     "required": "Enter a city to search.",
     "title": "Search hosts",
-    "resultsFor": "Hosts in {{city}}",
-    "comingSoon": "Search results are coming soon."
+    "resultsFor": "People in {{city}}",
+    "count_one": "{{count}} person",
+    "count_other": "{{count}} people",
+    "speaks": "Speaks {{languages}}",
+    "showMore": "Show more",
+    "emptyCity": "Nobody in {{city}} yet",
+    "emptyAll": "No members yet",
+    "emptyHint": "Try a bigger city nearby, or look around on the map.",
+    "suggestions": "Suggested places"
   },
   "hostingStatus": {
     "CAN_HOST": "Can host",

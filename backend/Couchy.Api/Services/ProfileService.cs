@@ -10,6 +10,9 @@ namespace Couchy.Api.Services;
 
 public class ProfileService
 {
+    // About 100 km: how far outside the searched area the city's name still counts.
+    private const double SameCityDegrees = 1;
+
     private readonly CouchyDbContext _db;
     private readonly LocationFuzzer _locationFuzzer;
     private readonly PhotoService _photoService;
@@ -168,17 +171,36 @@ public class ProfileService
     }
 
     /// <summary>
-    /// Lists the profiles of active members, optionally filtered by city and hosting status.
+    /// Lists the profiles of active members, optionally filtered by place (city or district
+    /// name, ignoring case and accents, or an area on the map) and hosting status.
     /// An unknown hosting status is ignored instead of causing an error.
     /// </summary>
-    public async Task<List<ProfileResponse>> GetAllProfilesAsync(string? city, string? hostingStatus)
+    public async Task<List<ProfileResponse>> GetAllProfilesAsync(string? city, SearchArea? area, string? hostingStatus)
     {
         IQueryable<Profile> query = _db.Profiles.AsNoTracking()
             .Include(p => p.User)
             .Where(p => p.User.Status == UserStatus.ACTIVE);
 
-        if (city != null)
-            query = query.Where(p => p.Location!.City == city);
+        var hasCity = !string.IsNullOrWhiteSpace(city);
+        var key = PlaceKey.Of(city);
+        if (area is { } inside)
+        {
+            // Everyone in the area, plus those who name the city but live just outside it. Farther
+            // away it is another city with the same name (London in Ontario).
+            var near = inside.Grow(SameCityDegrees);
+            query = query.Where(p =>
+                (p.Location!.Latitude >= inside.South && p.Location.Latitude <= inside.North
+                 && p.Location.Longitude >= inside.West && p.Location.Longitude <= inside.East)
+                || (key != null && (p.Location.CityKey == key || p.Location.DistrictKey == key)
+                    && p.Location.Latitude >= near.South && p.Location.Latitude <= near.North
+                    && p.Location.Longitude >= near.West && p.Location.Longitude <= near.East));
+        }
+        else if (hasCity)
+        {
+            // Matches the district too: people search for "Kadıköy" as well as for "İstanbul".
+            if (key == null) return [];
+            query = query.Where(p => p.Location!.CityKey == key || p.Location!.DistrictKey == key);
+        }
 
         var status = ParseHostingStatus(hostingStatus);
         if (status != null)
@@ -234,6 +256,8 @@ public class ProfileService
         profile.Location.Country = loc.Country.Trim();
         profile.Location.City = loc.City.Trim();
         profile.Location.District = NullIfBlank(loc.District);
+        profile.Location.CityKey = PlaceKey.Of(profile.Location.City);
+        profile.Location.DistrictKey = PlaceKey.Of(profile.Location.District);
         profile.Location.Latitude = approxLatitude;
         profile.Location.Longitude = approxLongitude;
     }

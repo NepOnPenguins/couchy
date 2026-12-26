@@ -1,5 +1,6 @@
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
+using System.Text.Json.Serialization;
 using Couchy.Api.Auth;
 using Couchy.Api.Controllers;
 using Couchy.Api.Data;
@@ -55,7 +56,8 @@ public sealed class TestApi : IAsyncDisposable
         builder.Services.AddScoped<StayRequestService>();
         builder.Services.AddScoped<UserService>();
         builder.Services.AddCouchyAuthentication(jwtSettings);
-        builder.Services.AddControllers().AddApplicationPart(typeof(UsersController).Assembly);
+        builder.Services.AddControllers().AddApplicationPart(typeof(UsersController).Assembly)
+            .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
         var app = builder.Build();
         app.UseMiddleware<ExceptionMiddleware>();

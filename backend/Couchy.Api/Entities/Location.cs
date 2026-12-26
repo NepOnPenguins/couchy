@@ -7,4 +7,8 @@ public class Location
     public double? Latitude { get; set; }
     public double? Longitude { get; set; }
     public string? District { get; set; }
+
+    // City and district as search compares them (see PlaceKey).
+    public string? CityKey { get; set; }
+    public string? DistrictKey { get; set; }
 }

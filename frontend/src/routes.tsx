@@ -11,11 +11,11 @@ import HomeSetupPage from './pages/profile/HomeSetupPage';
 import {
   MessagesPage,
   NotFoundPage,
-  SearchPage,
   SettingsPage,
   UserProfilePage,
 } from './pages/placeholders';
 import RegisterPage from './pages/RegisterPage';
+import SearchPage from './pages/search/SearchPage';
 
 export const routes: RouteObject[] = [
   {
@@ -46,7 +46,7 @@ export const routes: RouteObject[] = [
               { path: 'messages', element: <MessagesPage /> },
               { path: 'profile/edit', element: <EditProfilePage /> },
               { path: 'profile/home', element: <HomeSetupPage /> },
-              { path: 'profiles/:profileId', element: <UserProfilePage /> },
+              { path: 'profiles/:username', element: <UserProfilePage /> },
             ],
           },
         ],

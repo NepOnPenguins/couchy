@@ -1,3 +1,4 @@
+using Couchy.Api.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
@@ -16,6 +17,19 @@ public static class DatabaseSetup
         AdoptDatabaseWithoutMigrations(db, logger);
         db.Database.Migrate();
         PhotoCleanup.Apply(db, logger);
+        FillPlaceKeys(db);
+    }
+
+    /// <summary>Makes the search keys of profiles that were saved before the keys existed.</summary>
+    public static void FillPlaceKeys(CouchyDbContext db)
+    {
+        var profiles = db.Profiles.Where(p => p.Location!.City != null && p.Location.CityKey == null).ToList();
+        foreach (var location in profiles.Select(p => p.Location!))
+        {
+            location.CityKey = PlaceKey.Of(location.City);
+            location.DistrictKey = PlaceKey.Of(location.District);
+        }
+        db.SaveChanges();
     }
 
     /// <summary>
